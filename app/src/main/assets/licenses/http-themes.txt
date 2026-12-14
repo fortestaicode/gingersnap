@@ -1,0 +1,6 @@
+GitHub / GitHub Dark color themes from highlight.js 11.11.1
+Theme author: github.com; maintainer: @Hirse
+https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles
+See docs/third-party.md#syntax-colors in the source repository for the original styles.
+The full license is in assets/licenses/highlightjs-LICENSE.txt.
+Native Java lexer and renderer: Gingersnap. No highlight.js runtime is used.

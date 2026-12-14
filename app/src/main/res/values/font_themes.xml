@@ -1,0 +1,200 @@
+<resources>
+    <!-- Weight-specific aliases preserve Material typography with cached variable fonts, without duplicating font data. -->
+    <attr name="gingersnapUiFont" format="reference" />
+    <attr name="gingersnapUiMediumFont" format="reference" />
+    <attr name="gingersnapUiBoldFont" format="reference" />
+    <style name="ThemeOverlay.Gingersnap.Font" parent="">
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Gingersnap.DisplayLarge</item>
+        <item name="textAppearanceDisplayLargeEmphasized">@style/TextAppearance.Gingersnap.DisplayLarge.Emphasized</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Gingersnap.DisplayMedium</item>
+        <item name="textAppearanceDisplayMediumEmphasized">@style/TextAppearance.Gingersnap.DisplayMedium.Emphasized</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Gingersnap.DisplaySmall</item>
+        <item name="textAppearanceDisplaySmallEmphasized">@style/TextAppearance.Gingersnap.DisplaySmall.Emphasized</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Gingersnap.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineLargeEmphasized">@style/TextAppearance.Gingersnap.HeadlineLarge.Emphasized</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Gingersnap.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineMediumEmphasized">@style/TextAppearance.Gingersnap.HeadlineMedium.Emphasized</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Gingersnap.HeadlineSmall</item>
+        <item name="textAppearanceHeadlineSmallEmphasized">@style/TextAppearance.Gingersnap.HeadlineSmall.Emphasized</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Gingersnap.TitleLarge</item>
+        <item name="textAppearanceTitleLargeEmphasized">@style/TextAppearance.Gingersnap.TitleLarge.Emphasized</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Gingersnap.TitleMedium</item>
+        <item name="textAppearanceTitleMediumEmphasized">@style/TextAppearance.Gingersnap.TitleMedium.Emphasized</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Gingersnap.TitleSmall</item>
+        <item name="textAppearanceTitleSmallEmphasized">@style/TextAppearance.Gingersnap.TitleSmall.Emphasized</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Gingersnap.BodyLarge</item>
+        <item name="textAppearanceBodyLargeEmphasized">@style/TextAppearance.Gingersnap.BodyLarge.Emphasized</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Gingersnap.BodyMedium</item>
+        <item name="textAppearanceBodyMediumEmphasized">@style/TextAppearance.Gingersnap.BodyMedium.Emphasized</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Gingersnap.BodySmall</item>
+        <item name="textAppearanceBodySmallEmphasized">@style/TextAppearance.Gingersnap.BodySmall.Emphasized</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Gingersnap.LabelLarge</item>
+        <item name="textAppearanceLabelLargeEmphasized">@style/TextAppearance.Gingersnap.LabelLarge.Emphasized</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Gingersnap.LabelMedium</item>
+        <item name="textAppearanceLabelMediumEmphasized">@style/TextAppearance.Gingersnap.LabelMedium.Emphasized</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Gingersnap.LabelSmall</item>
+        <item name="textAppearanceLabelSmallEmphasized">@style/TextAppearance.Gingersnap.LabelSmall.Emphasized</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.Font.Roboto" parent="ThemeOverlay.Gingersnap.Font">
+        <item name="gingersnapUiFont">@font/roboto_family</item>
+        <item name="gingersnapUiMediumFont">@font/roboto_medium</item>
+        <item name="gingersnapUiBoldFont">@font/roboto_bold</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.Font.Inter" parent="ThemeOverlay.Gingersnap.Font">
+        <item name="gingersnapUiFont">@font/inter_family</item>
+        <item name="gingersnapUiMediumFont">@font/inter_medium</item>
+        <item name="gingersnapUiBoldFont">@font/inter_bold</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.Font.Manrope" parent="ThemeOverlay.Gingersnap.Font">
+        <item name="gingersnapUiFont">@font/manrope_family</item>
+        <item name="gingersnapUiMediumFont">@font/manrope_medium</item>
+        <item name="gingersnapUiBoldFont">@font/manrope_bold</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.DisplayLarge.Emphasized" parent="TextAppearance.Material3.DisplayLarge.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.DisplayMedium.Emphasized" parent="TextAppearance.Material3.DisplayMedium.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.DisplaySmall.Emphasized" parent="TextAppearance.Material3.DisplaySmall.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.HeadlineLarge.Emphasized" parent="TextAppearance.Material3.HeadlineLarge.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.HeadlineMedium.Emphasized" parent="TextAppearance.Material3.HeadlineMedium.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.HeadlineSmall.Emphasized" parent="TextAppearance.Material3.HeadlineSmall.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.TitleLarge.Emphasized" parent="TextAppearance.Material3.TitleLarge.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.TitleMedium.Emphasized" parent="TextAppearance.Material3.TitleMedium.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.TitleSmall.Emphasized" parent="TextAppearance.Material3.TitleSmall.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.BodyLarge.Emphasized" parent="TextAppearance.Material3.BodyLarge.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.BodyMedium.Emphasized" parent="TextAppearance.Material3.BodyMedium.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.BodySmall.Emphasized" parent="TextAppearance.Material3.BodySmall.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.LabelLarge.Emphasized" parent="TextAppearance.Material3.LabelLarge.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiBoldFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiBoldFont</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.LabelMedium.Emphasized" parent="TextAppearance.Material3.LabelMedium.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.LabelSmall.Emphasized" parent="TextAppearance.Material3.LabelSmall.Emphasized">
+        <item name="fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:fontFamily">?attr/gingersnapUiMediumFont</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.SettingsOption" parent="TextAppearance.Gingersnap.BodyLarge">
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="TextAppearance.Gingersnap.SettingsHelp" parent="TextAppearance.Gingersnap.BodyMedium">
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>

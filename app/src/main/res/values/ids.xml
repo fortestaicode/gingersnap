@@ -1,0 +1,225 @@
+<resources>
+    <item name="settings_proxy_port" type="id" />
+    <item name="proxy_port_value" type="id" />
+    <item name="destination_edit" type="id" />
+    <item name="destination_host" type="id" />
+    <item name="destination_port" type="id" />
+    <item name="destination_tls" type="id" />
+    <item type="id" name="nav_browser"/><item type="id" name="nav_tools"/>
+    <item type="id" name="navigation"/><item type="id" name="webview"/>
+    <item type="id" name="address"/>
+    <item type="id" name="tool_tabs"/><item type="id" name="history_list"/>
+    <item type="id" name="intercept_switch"/><item type="id" name="intercept_url"/>
+    <item type="id" name="intercept_raw"/><item type="id" name="forward"/>
+    <item type="id" name="drop"/><item type="id" name="repeater_url"/>
+    <item type="id" name="repeater_raw"/><item type="id" name="repeater_response"/>
+    <item type="id" name="replay_send"/>
+    <item type="id" name="nav_settings"/><item type="id" name="settings_screen"/>
+    <item type="id" name="settings_theme_mode"/>
+    <item type="id" name="theme_mode_system"/><item type="id" name="theme_mode_light"/><item type="id" name="theme_mode_dark"/>
+    <item type="id" name="settings_https_setup"/>
+    <item type="id" name="traffic_highlighter"/><item type="id" name="syntax_preview"/>
+    <item type="id" name="syntax_github"/><item type="id" name="syntax_plain"/>
+    <item type="id" name="projects_screen"/><item type="id" name="project_create"/><item type="id" name="project_name"/>
+    <item type="id" name="browser_new_tab"/><item type="id" name="browser_tabs"/>
+    <item type="id" name="browser_tabs_overview"/><item type="id" name="browser_tabs_list"/><item type="id" name="tabs_overview_new"/>
+    <item type="id" name="tabs_options"/>
+    <item type="id" name="exchange_tabs"/><item type="id" name="exchange_raw"/><item type="id" name="exchange_diagnostics"/>
+    <item type="id" name="browser_address_bar"/><item type="id" name="browser_menu"/>
+    <item type="id" name="browser_back"/><item type="id" name="browser_forward"/><item type="id" name="browser_reload"/>
+<item type="id" name="browser_hub"/><item type="id" name="browser_library_search"/><item type="id" name="browser_library_list"/><item type="id" name="browser_history_clear"/><item type="id" name="browser_bookmark_page"/><item type="id" name="browser_bookmark_title"/><item type="id" name="browser_search_engine"/><item type="id" name="browser_user_agent"/><item type="id" name="browser_user_agent_value"/><item type="id" name="browser_data"/>
+    <item type="id" name="browser_menu_handle"/>
+    <item type="id" name="history_options"/><item type="id" name="history_clear"/>
+    <item type="id" name="history_filter"/>
+    <item type="id" name="browser_suggestions"/><item type="id" name="browser_search_back"/><item type="id" name="browser_search_clear"/><item type="id" name="browser_search_copy"/>
+    <item type="id" name="history_card_layout"/><item type="id" name="history_layout_reset"/>
+    <item name="project_close" type="id" />
+    <item name="exchange_display_options" type="id" />
+    <item name="repeater_display_options" type="id" />
+    <item name="exchange_message_list" type="id" />
+    <item name="repeater_message_list" type="id" />
+    <item name="downloads_screen" type="id" />
+    <item name="downloads_list" type="id" />
+    <item name="browser_find_menu" type="id" />
+    <item name="browser_find_bar" type="id" />
+    <item name="browser_find_query" type="id" />
+    <item name="browser_find_count" type="id" />
+    <item name="browser_find_previous" type="id" />
+    <item name="browser_find_next" type="id" />
+    <item name="browser_find_close" type="id" />
+    <item name="exchange_details" type="id" />
+    <item name="exchange_send_to" type="id" />
+    <item name="request_send_repeater" type="id" />
+    <item name="request_send_intruder" type="id" />
+    <item name="exchange_send_repeater" type="id" />
+    <item name="exchange_controls" type="id" />
+    <item name="exchange_toolbar" type="id" />
+<item name="repeater_tabs" type="id"/>
+<item name="intercept_request" type="id"/><item name="repeater_request" type="id"/>
+<item name="repeater_tab_new" type="id"/><item name="repeater_tab_options" type="id"/><item name="repeater_rename_tab" type="id"/><item name="repeater_close_tab" type="id"/><item name="repeater_close_left" type="id"/><item name="repeater_close_right" type="id"/><item name="repeater_close_others" type="id"/>
+<item name="repeater_tab_name" type="id"/>
+<item name="repeater_request_display_options" type="id"/><item name="intercept_display_options" type="id"/>
+<item name="settings_appearance_entry" type="id"/>
+    <item name="expressive_motion" type="id" />
+    <item name="repeater_tab_duplicate" type="id" />
+    <item name="settings_ui_font_size" type="id" />
+    <item name="settings_editor_font_size" type="id" />
+    <item name="settings_font_slider" type="id" />
+    <item name="settings_font_preview" type="id" />
+    <item name="settings_ui_font" type="id" />
+    <item name="settings_editor_font" type="id" />
+    <item name="settings_font_choices" type="id" />
+    <item name="settings_font_family_preview" type="id" />
+    <item name="history_card_first_line" type="id" />
+    <item name="history_card_id" type="id" />
+    <item name="history_card_date" type="id" />
+    <item name="settings_project_info" type="id" />
+    <item name="project_info_screen" type="id" />
+    <item name="project_info_refresh" type="id" />
+    <item name="project_info_name" type="id" />
+    <item name="project_info_status" type="id" />
+    <item name="project_info_requests" type="id" />
+    <item name="project_info_hosts" type="id" />
+    <item name="project_info_tabs" type="id" />
+    <item name="project_info_storage" type="id" />
+    <item name="project_info_bodies" type="id" />
+    <item name="project_info_workspace" type="id" />
+    <item name="project_info_created" type="id" />
+    <item name="project_info_last_request" type="id" />
+    <item name="settings_tool_tabs" type="id" />
+    <item name="tool_tabs_settings" type="id" />
+    <item name="tool_tabs_settings_list" type="id" />
+    <item name="tool_tabs_reset" type="id" />
+    <item name="history_sort" type="id"/>
+    <item name="history_filters" type="id"/>
+    <item name="history_filter_apply" type="id"/>
+    <item name="history_order" type="id"/>
+    <item name="history_sort_fields" type="id"/>
+    <item name="intruder_screen" type="id"/>
+    <item name="intruder_create" type="id"/>
+    <item name="intruder_session_options" type="id"/>
+    <item name="intruder_run" type="id"/>
+    <item name="intruder_stop" type="id"/>
+    <item name="intruder_steps" type="id"/>
+    <item name="intruder_destination" type="id"/>
+    <item name="intruder_add_position" type="id"/>
+    <item name="intruder_raw" type="id"/>
+    <item name="intruder_search" type="id"/>
+    <item name="intruder_results" type="id"/>
+    <item name="browser_address_gestures" type="id"/>
+    <item name="browser_refresh" type="id"/>
+    <item name="browser_swipe_page" type="id"/>
+    <item name="navigation_rail" type="id"/>
+    <item name="rail_browser" type="id"/>
+    <item name="rail_tools" type="id"/>
+    <item name="rail_settings" type="id"/>
+    <item name="tool_request_pane" type="id"/>
+    <item name="tool_response_pane" type="id"/>
+    <item name="exchange_response" type="id"/>
+    <item name="exchange_response_display_options" type="id"/>
+    <item name="exchange_response_message_list" type="id"/>
+    <item name="exchange_request_pane" type="id"/>
+    <item name="exchange_response_pane" type="id"/>
+    <item name="settings_editor_weight" type="id"/>
+    <item name="settings_weight_choices" type="id"/>
+    <item name="settings_weight_preview" type="id"/>
+    <item name="browser_storage_menu" type="id"/>
+    <item name="browser_storage" type="id"/>
+    <item name="browser_storage_origin" type="id"/>
+    <item name="browser_storage_tabs" type="id"/>
+    <item name="browser_storage_search" type="id"/>
+    <item name="browser_storage_add" type="id"/>
+    <item name="browser_storage_options" type="id"/>
+    <item name="browser_storage_state" type="id"/>
+    <item name="browser_storage_list" type="id"/>
+    <item name="browser_storage_name" type="id"/>
+    <item name="browser_storage_value" type="id"/>
+    <item name="browser_storage_attributes" type="id"/>
+    <item name="browser_disable_cache" type="id"/>
+    <item name="browser_desktop_site" type="id"/>
+    <item name="settings_proxy_address" type="id"/>
+    <item name="proxy_address_choices" type="id"/>
+    <item name="proxy_address_error" type="id"/>
+    <item name="sitemap_screen" type="id"/>
+    <item name="sitemap_search" type="id"/>
+    <item name="sitemap_tree" type="id"/>
+    <item name="sitemap_requests" type="id"/>
+    <item name="sitemap_remove" type="id"/>
+    <item name="browser_console_menu" type="id"/>
+    <item name="console_screen" type="id"/>
+    <item name="console_search" type="id"/>
+    <item name="console_filter" type="id"/>
+    <item name="console_options" type="id"/>
+    <item name="console_status" type="id"/>
+    <item name="console_messages" type="id"/>
+    <item name="console_suggestions" type="id"/>
+    <item name="console_input" type="id"/>
+    <item name="console_run" type="id"/>
+    <item name="browser_frame_selector" type="id"/>
+    <item type="id" name="browser_frame_search"/>
+    <item type="id" name="browser_frame_list"/>
+    <item name="intercept_settings" type="id"/>
+    <item name="intercept_editable_list" type="id" />
+    <item name="repeater_editable_list" type="id" />
+    <item name="message_body_notice" type="id" />
+    <item name="message_find_bar" type="id" />
+    <item name="message_find_query" type="id" />
+    <item name="message_find_count" type="id" />
+    <item name="message_find_previous" type="id" />
+    <item name="message_find_next" type="id" />
+    <item name="message_find_close" type="id" />
+    <item name="message_find_button" type="id" />
+    <item name="browser_history_day" type="id" />
+    <item name="settings_proxy_entry" type="id"/>
+    <item name="settings_proxy_enabled" type="id"/>
+    <item name="history_clear_status" type="id"/>
+    <item name="tool_response_diagnostics" type="id"/>
+    <item name="scope_screen" type="id"/><item name="scope_save" type="id"/><item name="scope_target" type="id"/><item name="rules_scope" type="id"/>
+    <item name="settings_category_proxy" type="id"/>
+    <item name="intercept_filters_screen" type="id"/><item name="intercept_filter_tabs" type="id"/><item name="intercept_filter_apply" type="id"/><item name="intercept_filter_reset" type="id"/><item name="intercept_request_filters" type="id"/><item name="intercept_response_filters" type="id"/>
+<item name="history_search_clear" type="id"/><item name="history_query_bar" type="id"/><item name="ux_empty_action" type="id"/>
+<item name="history_card_method" type="id"/><item name="history_card_host" type="id"/><item name="history_card_status" type="id"/>
+<item type="id" name="message_read_controls"/>
+<item type="id" name="repeater_session_picker"/><item type="id" name="intercept_queue_picker"/><item type="id" name="editor_context_bar"/><item type="id" name="intercept_heading"/>
+<item type="id" name="repeater_editor_surface"/><item type="id" name="repeater_floating_actions"/><item type="id" name="repeater_sessions_sheet"/><item type="id" name="repeater_sessions_list"/><item type="id" name="repeater_request_drag"/><item type="id" name="repeater_move_before"/><item type="id" name="repeater_move_after"/>
+<item type="id" name="intercept_editor_options"/>
+<item type="id" name="exchange_editor_surface"/><item type="id" name="exchange_floating_actions"/>
+<item type="id" name="intruder_editor_options"/><item type="id" name="intruder_editor_surface"/><item type="id" name="intruder_floating_actions"/>
+<item type="id" name="intercept_editor_surface"/><item type="id" name="intercept_floating_actions"/>
+<item type="id" name="tools_scroll_chrome"/><item type="id" name="navigation_scroll_chrome"/>
+    <item name="intruder_context_bar" type="id"/>
+    <item name="storage_notice" type="id"/><item name="storage_check" type="id"/>
+    <item name="intercept_version_picker" type="id"/>
+    <item name="settings_proxy_auto_start" type="id"/>
+    <item name="settings_proxy_auto_start_entry" type="id"/>
+    <item name="tools_quick_list" type="id"/>
+    <item name="history_selection_bar" type="id"/>
+    <item name="history_selection_count" type="id"/>
+    <item name="history_selection_cancel" type="id"/>
+    <item name="history_delete_selected" type="id"/>
+<item type="id" name="repeater_history_back"/><item type="id" name="repeater_history_forward"/>
+<item type="id" name="app_lock_screen"/><item type="id" name="app_lock_status"/><item type="id" name="app_lock_unlock"/><item type="id" name="app_lock_cancel"/>
+<item type="id" name="settings_app_lock_entry"/><item type="id" name="settings_app_lock_enabled"/><item type="id" name="settings_app_lock_timeout"/>
+    <item name="rules_match_replace" type="id"/>
+    <item name="rules_screen" type="id"/>
+    <item type="id" name="settings_capture"/><item type="id" name="settings_network"/><item type="id" name="settings_editor"/>
+    <item type="id" name="behavior_save"/><item type="id" name="behavior_reset"/>
+    <item type="id" name="exchange_connection_details"/>
+    <item type="id" name="exchange_connection_detail_text"/>
+    <item type="id" name="repeater_follow_redirect"/>
+    <item type="id" name="browser_intercept"/>
+    <item type="id" name="browser_intercept_count"/>
+<item type="id" name="notes_screen"/>
+<item type="id" name="notes_title"/>
+<item type="id" name="notes_editor"/>
+<item type="id" name="notes_picker"/>
+<item type="id" name="notes_options"/>
+<item type="id" name="notes_preview"/>
+<item type="id" name="notes_find_bar"/>
+<item type="id" name="notes_new"/>
+<item type="id" name="notes_preview_toggle"/>
+<item type="id" name="notes_list"/>
+<item type="id" name="notes_drag"/>
+<item type="id" name="notes_move_up"/>
+<item type="id" name="notes_move_down"/>
+</resources>

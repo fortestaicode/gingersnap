@@ -1,0 +1,15 @@
+<resources>
+    <!-- Fallbacks match Material 1.14 Expressive when a theme omits a spring token. -->
+    <style name="GingersnapSpringFastSpatial">
+        <item name="stiffness">800</item>
+        <item name="damping">0.6</item>
+    </style>
+    <style name="GingersnapSpringSlowSpatial">
+        <item name="stiffness">200</item>
+        <item name="damping">0.8</item>
+    </style>
+    <style name="GingersnapSpringSlowEffects">
+        <item name="stiffness">800</item>
+        <item name="damping">1.0</item>
+    </style>
+</resources>

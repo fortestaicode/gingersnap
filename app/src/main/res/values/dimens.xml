@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="tool_content_inset">12dp</dimen>
+    <dimen name="tool_search_inset">16dp</dimen>
+</resources>

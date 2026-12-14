@@ -1,0 +1,64 @@
+<resources>
+    <style name="Theme.Gingersnap" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+
+        <!-- Blue, coral and charcoal palette; semantic foregrounds are contrast-adjusted for each mode. -->
+        <item name="colorPrimaryFixed">#FFD1E2FB</item>
+        <item name="colorPrimaryFixedDim">#FFA8C7FA</item>
+        <item name="colorOnPrimaryFixed">#FF071E40</item>
+        <item name="colorOnPrimaryFixedVariant">#FF234575</item>
+        <item name="colorSecondaryFixed">#FFFFCCD4</item>
+        <item name="colorSecondaryFixedDim">#FFFF6E7F</item>
+        <item name="colorOnSecondaryFixed">#FF3E0B18</item>
+        <item name="colorOnSecondaryFixedVariant">#FF782238</item>
+        <item name="colorTertiaryFixed">#FFE0E6F1</item>
+        <item name="colorTertiaryFixedDim">#FFC0C6D2</item>
+        <item name="colorOnTertiaryFixed">#FF171D27</item>
+        <item name="colorOnTertiaryFixedVariant">#FF394350</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.Gingersnap.LinearProgressIndicator</item>
+        <item name="toolbarStyle">@style/Widget.Gingersnap.Toolbar</item>
+        <item name="popupMenuBackground">@drawable/menu_surface</item>
+        <item name="gingersnapUiFont">@font/roboto_family</item>
+        <item name="gingersnapUiMediumFont">@font/roboto_medium</item>
+        <item name="gingersnapUiBoldFont">@font/roboto_bold</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="colorPrimary">#FF75AAFF</item>
+        <item name="colorOnPrimary">#FF002E66</item>
+        <item name="colorPrimaryContainer">#FF123E76</item>
+        <item name="colorOnPrimaryContainer">#FFD1E2FB</item>
+        <item name="colorPrimaryInverse">#FF1B6EE4</item>
+        <item name="colorSecondary">#FFFF6E7F</item>
+        <item name="colorOnSecondary">#FF3E0B18</item>
+        <item name="colorSecondaryContainer">#FFFF6E7F</item>
+        <item name="colorOnSecondaryContainer">#FF3E0B18</item>
+        <item name="colorTertiary">#FFC0C6D2</item>
+        <item name="colorOnTertiary">#FF29313D</item>
+        <item name="colorTertiaryContainer">#FF394350</item>
+        <item name="colorOnTertiaryContainer">#FFE0E6F1</item>
+        <item name="android:colorBackground">#FF12151A</item>
+        <item name="colorOnBackground">#FFE3E6EC</item>
+        <item name="colorSurface">#FF12151A</item>
+        <item name="colorOnSurface">#FFE3E6EC</item>
+        <item name="colorSurfaceVariant">#FF414C5D</item>
+        <item name="colorOnSurfaceVariant">#FFBBC6D8</item>
+        <item name="colorSurfaceDim">#FF12151A</item>
+        <item name="colorSurfaceBright">#FF383F4B</item>
+        <item name="colorSurfaceContainerLowest">#FF0C0F14</item>
+        <item name="colorSurfaceContainerLow">#FF1A1E25</item>
+        <item name="colorSurfaceContainer">#FF202630</item>
+        <item name="colorSurfaceContainerHigh">#FF2B3340</item>
+        <item name="colorSurfaceContainerHighest">#FF364052</item>
+        <item name="colorSurfaceInverse">#FFE3E6EC</item>
+        <item name="colorOnSurfaceInverse">#FF2D333D</item>
+        <item name="colorOutline">#FF8994A6</item>
+        <item name="colorOutlineVariant">#FF414C5D</item>
+        <item name="colorError">#FFFFB4AB</item>
+        <item name="colorOnError">#FF690005</item>
+        <item name="colorErrorContainer">#FF93000A</item>
+        <item name="colorOnErrorContainer">#FFFFDAD6</item>
+        <item name="colorControlActivated">#FF75AAFF</item>
+        <item name="colorControlNormal">#FFBBC6D8</item>
+    </style>
+</resources>

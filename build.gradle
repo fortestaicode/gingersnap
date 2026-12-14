@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+}
+
+// Development-only formatter; it is not included in the Android application.
+configurations {
+    javaFormatter {
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
+dependencies {
+    javaFormatter 'com.google.googlejavaformat:google-java-format:1.37.0:all-deps'
+}
+
+def javaSources = fileTree('app/src') { include '**/*.java' }
+
+def formatterFlags = [
+    '--aosp',
+    '--skip-sorting-imports',
+    '--skip-removing-unused-imports',
+    '--skip-reordering-modifiers',
+    '--skip-reflowing-long-strings',
+    '--skip-javadoc-formatting'
+]
+
+def compilerExports = ['api', 'code', 'file', 'parser', 'tree', 'util'].collect {
+    "--add-exports=jdk.compiler/com.sun.tools.javac.${it}=ALL-UNNAMED"
+}
+
+['formatJava': ['--replace'], 'checkJavaFormat': ['--dry-run', '--set-exit-if-changed']].each { taskName, mode ->
+    tasks.register(taskName, JavaExec) {
+        group = 'formatting'
+        description = taskName == 'formatJava'
+            ? 'Formats handwritten Java sources with the pinned Android style.'
+            : 'Checks Java formatting without modifying sources.'
+        classpath = configurations.javaFormatter
+        mainClass = 'com.google.googlejavaformat.java.Main'
+        jvmArgs compilerExports
+        doFirst {
+            setArgs(formatterFlags + mode + javaSources.files.sort { it.path }.collect { it.absolutePath })
+        }
+    }
+}

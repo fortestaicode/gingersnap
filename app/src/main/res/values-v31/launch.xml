@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Gingersnap.Launch" parent="Theme.Gingersnap">
+        <item name="android:windowSplashScreenBackground">@color/ember_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_gingersnap</item>
+    </style>
+</resources>

@@ -1,0 +1,49 @@
+# Gradle and Android build output
+.gradle/
+**/build/
+.cxx/
+.externalNativeBuild/
+
+# Local SDK and IDE configuration
+local.properties
+.idea/
+*.iml
+.vscode/
+
+# Generated packages and signing material
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+*.p12
+*.7z
+*.lineage
+*.pfx
+*.hprof
+
+# Local logs, caches and OS metadata
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Private configuration, certificates and captured traffic
+.env
+.env.*
+!.env.example
+keystore.properties
+signing.properties
+*.key
+*.pem
+*.der
+*.crt
+*.cer
+*.har
+*.pcap
+*.pcapng
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*

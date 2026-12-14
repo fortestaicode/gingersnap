@@ -1,0 +1,130 @@
+<resources>
+    <style name="Theme.Gingersnap" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+
+        <!-- Blue, coral and charcoal palette; semantic foregrounds are contrast-adjusted for each mode. -->
+        <item name="colorPrimaryFixed">#FFD1E2FB</item>
+        <item name="colorPrimaryFixedDim">#FFA8C7FA</item>
+        <item name="colorOnPrimaryFixed">#FF071E40</item>
+        <item name="colorOnPrimaryFixedVariant">#FF234575</item>
+        <item name="colorSecondaryFixed">#FFFFCCD4</item>
+        <item name="colorSecondaryFixedDim">#FFFF6E7F</item>
+        <item name="colorOnSecondaryFixed">#FF3E0B18</item>
+        <item name="colorOnSecondaryFixedVariant">#FF782238</item>
+        <item name="colorTertiaryFixed">#FFE0E6F1</item>
+        <item name="colorTertiaryFixedDim">#FFC0C6D2</item>
+        <item name="colorOnTertiaryFixed">#FF171D27</item>
+        <item name="colorOnTertiaryFixedVariant">#FF394350</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.Gingersnap.LinearProgressIndicator</item>
+        <item name="toolbarStyle">@style/Widget.Gingersnap.Toolbar</item>
+        <item name="popupMenuBackground">@drawable/menu_surface</item>
+        <item name="gingersnapUiFont">@font/roboto_family</item>
+        <item name="gingersnapUiMediumFont">@font/roboto_medium</item>
+        <item name="gingersnapUiBoldFont">@font/roboto_bold</item>
+        <item name="android:fontFamily">?attr/gingersnapUiFont</item>
+        <item name="fontFamily">?attr/gingersnapUiFont</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="colorPrimary">#FF1B6EE4</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFD1E2FB</item>
+        <item name="colorOnPrimaryContainer">#FF133866</item>
+        <item name="colorPrimaryInverse">#FFA8C7FA</item>
+        <item name="colorSecondary">#FFA52E49</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+        <item name="colorSecondaryContainer">#FFFF6E7F</item>
+        <item name="colorOnSecondaryContainer">#FF3E0B18</item>
+        <item name="colorTertiary">#FF555D6A</item>
+        <item name="colorOnTertiary">#FFFFFFFF</item>
+        <item name="colorTertiaryContainer">#FFE0E6F1</item>
+        <item name="colorOnTertiaryContainer">#FF394350</item>
+        <item name="android:colorBackground">#FFFFFFFF</item>
+        <item name="colorOnBackground">#FF3C4043</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorOnSurface">#FF3C4043</item>
+        <item name="colorSurfaceVariant">#FFDCE5F2</item>
+        <item name="colorOnSurfaceVariant">#FF505B6D</item>
+        <item name="colorSurfaceDim">#FFD8DFEA</item>
+        <item name="colorSurfaceBright">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFF5F7FB</item>
+        <item name="colorSurfaceContainer">#FFEDF2FA</item>
+        <item name="colorSurfaceContainerHigh">#FFE5ECF7</item>
+        <item name="colorSurfaceContainerHighest">#FFDCE5F2</item>
+        <item name="colorSurfaceInverse">#FF2D333D</item>
+        <item name="colorOnSurfaceInverse">#FFF0F3FA</item>
+        <item name="colorOutline">#FF6E7A8C</item>
+        <item name="colorOutlineVariant">#FFC0CCDD</item>
+        <item name="colorError">#FFBA1A1A</item>
+        <item name="colorOnError">#FFFFFFFF</item>
+        <item name="colorErrorContainer">#FFFFDAD6</item>
+        <item name="colorOnErrorContainer">#FF93000A</item>
+        <item name="colorControlActivated">#FF1B6EE4</item>
+        <item name="colorControlNormal">#FF505B6D</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.TextButton" parent="">
+        <item name="materialButtonStyle">@style/Widget.Material3Expressive.Button.TextButton</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.TonalButton" parent="">
+        <item name="materialButtonStyle">@style/Widget.Material3Expressive.Button.TonalButton</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.OutlinedButton" parent="">
+        <item name="materialButtonStyle">@style/Widget.Material3Expressive.Button.OutlinedButton</item>
+    </style>
+    <style name="Theme.Gingersnap.Fullscreen" parent="Theme.Gingersnap">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="Widget.Gingersnap.Toolbar" parent="Widget.Material3Expressive.Toolbar">
+        <item name="navigationIconTint">?attr/colorOnSurface</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
+        <item name="subtitleTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="Widget.Gingersnap.Expressive.CreateButton" parent="Widget.Material3Expressive.Button">
+        <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.Medium</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.Expressive.CreateButton" parent="">
+        <item name="materialButtonStyle">@style/Widget.Gingersnap.Expressive.CreateButton</item>
+    </style>
+    <!-- Loading uses primary/neutral colors from construction, including the first frame. -->
+    <style name="Widget.Gingersnap.LinearProgressIndicator" parent="Widget.Material3Expressive.LinearProgressIndicator">
+        <item name="indicatorColor">?attr/colorPrimary</item>
+        <item name="trackColor">?attr/colorSurfaceContainerHighest</item>
+        <item name="android:indeterminateTint">@null</item>
+        <item name="android:progressTint">@null</item>
+        <item name="android:progressBackgroundTint">@null</item>
+    </style>
+    <style name="Widget.Gingersnap.TabSelector" parent="Widget.Material3.TabLayout">
+        <item name="tabBackground">@drawable/tab_selector_feedback</item>
+        <item name="tabRippleColor">@null</item>
+    </style>
+    <style name="Widget.Gingersnap.StorageSelector" parent="Widget.Gingersnap.TabSelector">
+        <item name="tabMaxWidth">0dp</item>
+        <item name="tabMinWidth">0dp</item>
+        <item name="tabPaddingStart">8dp</item>
+        <item name="tabPaddingEnd">8dp</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.StorageSelector" parent="">
+        <item name="tabStyle">@style/Widget.Gingersnap.StorageSelector</item>
+    </style>
+    <style name="Widget.Gingersnap.ToolSelector" parent="Widget.Gingersnap.TabSelector">
+        <item name="tabMaxWidth">0dp</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.ToolSelector" parent="">
+        <item name="tabStyle">@style/Widget.Gingersnap.ToolSelector</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.FilterChip" parent="">
+        <item name="chipStyle">@style/Widget.Material3.Chip.Filter</item>
+    </style>
+    <style name="Widget.Gingersnap.EditorAction" parent="Widget.Material3Expressive.ExtendedFloatingActionButton.Small">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Material3Expressive.FloatingActionButton.Primary</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.EditorAction" parent="">
+        <item name="extendedFloatingActionButtonSmallStyle">@style/Widget.Gingersnap.EditorAction</item>
+    </style>
+    <style name="Widget.Gingersnap.EditorOptions" parent="Widget.Material3Expressive.FloatingActionButton">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Material3Expressive.FloatingActionButton.TertiaryContainer</item>
+    </style>
+    <style name="ThemeOverlay.Gingersnap.EditorOptions" parent="">
+        <item name="floatingActionButtonStyle">@style/Widget.Gingersnap.EditorOptions</item>
+    </style>
+</resources>
