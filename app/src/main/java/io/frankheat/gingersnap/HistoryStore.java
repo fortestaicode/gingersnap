@@ -1583,7 +1583,10 @@ final class HistoryStore extends SQLiteOpenHelper {
 
     record ClearResult(long requests, long work) {}
 
-    record CleanupBatch(int processed, long remaining) {}
+    record CleanupBatch(int processed, boolean hasMore) {}
+
+    private static final java.util.regex.Pattern BODY_NAME =
+            java.util.regex.Pattern.compile("[a-zA-Z0-9-]+");
 
     private static final String CLEARABLE =
             "project_id=? AND state NOT IN ('Pending','In progress')";
@@ -1649,9 +1652,12 @@ final class HistoryStore extends SQLiteOpenHelper {
                             + column
                             + " NOT LIKE '@omitted:%'",
                     args);
+        // Large search entries can make later deletions expensive as SQLite rebalances
+        // the WITHOUT ROWID tree. Prioritize them using metadata, without reading any bodies.
         db.execSQL(
                 "INSERT OR IGNORE INTO history_search_garbage SELECT id,project_id FROM history WHERE "
-                        + where,
+                        + where
+                        + " ORDER BY bytes DESC",
                 args);
         return db.delete("history", where, args);
     }
@@ -1679,34 +1685,65 @@ final class HistoryStore extends SQLiteOpenHelper {
         return counts;
     }
 
-    synchronized CleanupBatch cleanupClearedHistory(String project, int limit) throws IOException {
+    static final int CLEANUP_BATCH_SIZE = 128;
+
+    // Body revisions are immutable. Once queued, a revision has no writer that can create
+    // new AtomicFile sidecars. Keep the snapshot local to one clear, never across retries.
+    record Cleanup(String project, Set<String> sidecars) {
+        private void removeSidecar(String path) throws IOException {
+            if (sidecars == null || sidecars.contains(path)) removeIfPresent(path);
+        }
+    }
+
+    Cleanup prepareCleanup(String project) throws IOException {
+        // Small deletions should not walk a directory shared by all projects.
+        try (Cursor cursor =
+                getReadableDatabase()
+                        .rawQuery(
+                                "SELECT 1 FROM history_body_garbage WHERE project_id=? LIMIT 1 OFFSET ?",
+                                new String[] {project, Integer.toString(CLEANUP_BATCH_SIZE)})) {
+            if (!cursor.moveToFirst()) return new Cleanup(project, null);
+        }
+        Set<String> sidecars = new HashSet<>();
+        try (var files = Files.newDirectoryStream(bodies.toPath())) {
+            for (var file : files) {
+                String path = file.toString();
+                if (path.endsWith(".bak") || path.endsWith(".new")) sidecars.add(path);
+            }
+        } catch (java.nio.file.DirectoryIteratorException error) {
+            throw error.getCause();
+        }
+        return new Cleanup(project, sidecars);
+    }
+
+    synchronized CleanupBatch cleanupClearedHistory(Cleanup cleanup, int limit) throws IOException {
+        String project = cleanup.project();
         SQLiteDatabase db = getWritableDatabase();
         if (db.inTransaction())
             throw new IllegalStateException(
                     "Body cleanup must run after the clearing transaction commits");
-        int batchSize = Math.max(1, Math.min(limit, 128));
+        int batchSize = Math.max(1, Math.min(limit, CLEANUP_BATCH_SIZE));
         List<String> searches = new ArrayList<>(), candidates = new ArrayList<>();
+        boolean more;
         db.beginTransaction();
         try {
+            // Read one extra item to detect more work without counting both queues on every pass.
+            String limitPlusOne = Integer.toString(batchSize + 1);
             try (Cursor cursor =
                     db.rawQuery(
-                            "SELECT id FROM history_search_garbage WHERE project_id=? LIMIT ?",
-                            new String[] {project, Integer.toString(batchSize)})) {
-                while (cursor.moveToNext()) searches.add(cursor.getString(0));
+                            "SELECT id,0 FROM (SELECT id FROM history_search_garbage WHERE project_id=? ORDER BY rowid LIMIT ?) "
+                                    + "UNION ALL SELECT name,1 FROM history_body_garbage WHERE project_id=? LIMIT ?",
+                            new String[] {project, limitPlusOne, project, limitPlusOne})) {
+                more = cursor.getCount() > batchSize;
+                while (cursor.moveToNext() && cursor.getPosition() < batchSize) {
+                    (cursor.getInt(1) == 0 ? searches : candidates).add(cursor.getString(0));
+                }
             }
             if (!searches.isEmpty()) {
                 String placeholders = String.join(",", Collections.nCopies(searches.size(), "?"));
                 String[] arguments = searches.toArray(new String[0]);
                 db.delete("history_search", "history_id IN (" + placeholders + ")", arguments);
                 db.delete("history_search_garbage", "id IN (" + placeholders + ")", arguments);
-            }
-            try (Cursor cursor =
-                    db.rawQuery(
-                            "SELECT name FROM history_body_garbage WHERE project_id=? LIMIT ?",
-                            new String[] {
-                                project, Integer.toString(batchSize - searches.size())
-                            })) {
-                while (cursor.moveToNext()) candidates.add(cursor.getString(0));
             }
             if (!candidates.isEmpty()) {
                 String placeholders = String.join(",", Collections.nCopies(candidates.size(), "?"));
@@ -1741,11 +1778,14 @@ final class HistoryStore extends SQLiteOpenHelper {
                 for (String name : candidates) {
                     if (name.startsWith("@omitted:"))
                         continue; // Inline metadata has no file to reclaim.
-                    if (!name.matches("[a-zA-Z0-9-]+"))
+                    if (!BODY_NAME.matcher(name).matches())
                         throw new IOException("Invalid body cleanup reference");
-                    if (!referenced.contains(name))
-                        for (String suffix : List.of("", ".bak", ".new"))
-                            Files.deleteIfExists(new File(bodies, name + suffix).toPath());
+                    if (!referenced.contains(name)) {
+                        String path = new File(bodies, name).getPath();
+                        removeIfPresent(path);
+                        cleanup.removeSidecar(path + ".bak");
+                        cleanup.removeSidecar(path + ".new");
+                    }
                 }
                 db.delete(
                         "history_body_garbage",
@@ -1756,7 +1796,16 @@ final class HistoryStore extends SQLiteOpenHelper {
         } finally {
             db.endTransaction();
         }
-        return new CleanupBatch(searches.size() + candidates.size(), garbageCount(project));
+        return new CleanupBatch(searches.size() + candidates.size(), more);
+    }
+
+    // A previous attempt may already have removed the file before its transaction rolled back.
+    private static void removeIfPresent(String path) throws IOException {
+        try {
+            android.system.Os.remove(path);
+        } catch (android.system.ErrnoException error) {
+            if (error.errno != android.system.OsConstants.ENOENT) throw new IOException(error);
+        }
     }
 
     void clear() {
@@ -1767,7 +1816,8 @@ final class HistoryStore extends SQLiteOpenHelper {
         clearRecords(project);
         if (getWritableDatabase().inTransaction()) return;
         try {
-            while (cleanupClearedHistory(project, 128).remaining() > 0) {
+            var cleanup = prepareCleanup(project);
+            while (cleanupClearedHistory(cleanup, CLEANUP_BATCH_SIZE).hasMore()) {
                 /* Bounded batches also support recovery after interruption. */
             }
         } catch (IOException error) {

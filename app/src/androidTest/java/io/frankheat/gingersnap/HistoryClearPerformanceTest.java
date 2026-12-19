@@ -34,11 +34,11 @@ public class HistoryClearPerformanceTest {
         }
     }
 
-    private void seed(int count) throws Exception {
+    private void seed(int count, int kib) throws Exception {
         var db = store.getWritableDatabase();
-        String body = "image and response fixture ".repeat(1000).substring(0, 25 * 1024);
+        String body = "image and response fixture ".repeat(1000).substring(0, kib * 1024);
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        // One bulk transaction avoids measuring 6000 fsync calls while preparing the fixture.
+        // One bulk transaction avoids measuring individual commits while preparing the fixture.
         db.beginTransaction();
         try (var row =
                         db.compileStatement(
@@ -72,22 +72,54 @@ public class HistoryClearPerformanceTest {
 
     @Test
     public void clearingSixThousandResponsesReclaims150MiB() throws Exception {
-        seed(6000);
+        benchmark(6000, 25);
+    }
+
+    // Opt in with -e clear_rows 1000, 10000 or 50000. One file and one search row per response.
+    @Test
+    public void storageScaling() throws Exception {
+        String rows = InstrumentationRegistry.getArguments().getString("clear_rows");
+        Assume.assumeNotNull(rows);
+        benchmark(Integer.parseInt(rows), 1);
+    }
+
+    private void benchmark(int count, int kib) throws Exception {
+        seed(count, kib);
         long start = System.nanoTime();
         var cleared = store.clearRecords("default");
-        long records = (System.nanoTime() - start) / 1_000_000;
-        assertEquals(6000, cleared.requests());
-        assertEquals(12000, cleared.work());
+        long records = System.nanoTime() - start;
+        assertEquals(count, cleared.requests());
+        assertEquals(2L * count, cleared.work());
         assertEquals(0, store.count("default", ""));
-        int batches = 0;
-        while (store.cleanupClearedHistory("default", 128).remaining() > 0) batches++;
-        long elapsed = (System.nanoTime() - start) / 1_000_000;
-        assertTrue(batches > 40);
-        android.util.Log.i(
-                "GingersnapClearBench",
-                "clear 6000 / 150 MiB: records=" + records + " ms, total=" + elapsed + " ms");
-        System.out.println("Clear benchmark: " + elapsed + " ms");
-        assertEquals(0, store.count("default", ""));
+        List<Long> batches = new ArrayList<>();
+        long processed = 0;
+        long storage = System.nanoTime();
+        var plan = store.prepareCleanup("default");
+        HistoryStore.CleanupBatch batch;
+        do {
+            long before = System.nanoTime();
+            batch = store.cleanupClearedHistory(plan, HistoryStore.CLEANUP_BATCH_SIZE);
+            batches.add(System.nanoTime() - before);
+            processed += batch.processed();
+        } while (batch.hasMore());
+        long elapsed = System.nanoTime() - storage;
+        assertEquals(cleared.work(), processed);
+        assertTrue(store.pendingHistoryCleanup().isEmpty());
+        assertEquals(
+                0,
+                android.database.DatabaseUtils.queryNumEntries(
+                        store.getReadableDatabase(), "history_search"));
         assertEquals(0, Objects.requireNonNull(store.bodyDirectory().list()).length);
+        Collections.sort(batches);
+        HistoryScalePerformanceTest.report(
+                String.format(
+                        Locale.ROOT,
+                        "HISTORY_CLEAR rows=%d kib=%d records_ms=%.2f storage_ms=%.2f batches=%d p95_ms=%.2f",
+                        count,
+                        kib,
+                        records / 1e6,
+                        elapsed / 1e6,
+                        batches.size(),
+                        batches.get((batches.size() * 95 - 1) / 100) / 1e6));
     }
 }

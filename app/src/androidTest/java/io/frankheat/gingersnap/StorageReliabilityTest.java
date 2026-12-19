@@ -150,6 +150,8 @@ public class StorageReliabilityTest {
         try (SQLiteDatabase db = context.openOrCreateDatabase(database, 0, null)) {
             db.execSQL("DROP INDEX intruder_request_body_ref");
             db.execSQL("DROP INDEX intruder_response_body_ref");
+            db.execSQL("DROP TABLE notes_current");
+            db.execSQL("DROP TABLE notes");
             db.setVersion(8);
         }
         history = new HistoryStore(context, database);

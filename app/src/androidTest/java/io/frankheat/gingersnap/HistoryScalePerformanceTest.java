@@ -255,7 +255,8 @@ public class HistoryScalePerformanceTest {
         measure("clear_visible_records", start);
         assertEquals(0, store.count("default", ""));
         start = System.nanoTime();
-        while (store.cleanupClearedHistory("default", 128).remaining() > 0) {}
+        var plan = store.prepareCleanup("default");
+        while (store.cleanupClearedHistory(plan, HistoryStore.CLEANUP_BATCH_SIZE).hasMore()) {}
         measure("reclaim_body_and_search_files", start);
         assertEquals(0, Objects.requireNonNull(store.bodyDirectory().list()).length);
     }

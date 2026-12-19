@@ -52,7 +52,8 @@ public class HistoryClearStorageTest {
     }
 
     private void collect(String project) throws Exception {
-        while (store.cleanupClearedHistory(project, 2).remaining() > 0) {}
+        var plan = store.prepareCleanup(project);
+        while (store.cleanupClearedHistory(plan, 2).hasMore()) {}
     }
 
     @Test
@@ -73,9 +74,9 @@ public class HistoryClearStorageTest {
         assertEquals(2, store.count(owner, ""));
         assertEquals(1, store.count(other, ""));
         assertEquals(8, Objects.requireNonNull(store.bodyDirectory().list()).length);
-        var first = store.cleanupClearedHistory(owner, 1);
+        var first = store.cleanupClearedHistory(store.prepareCleanup(owner), 1);
         assertEquals(1, first.processed());
-        assertEquals(2, first.remaining());
+        assertTrue(first.hasMore());
         collect(owner);
         assertEquals(6, Objects.requireNonNull(store.bodyDirectory().list()).length);
         assertArrayEquals(new byte[] {3, 4, 5}, store.get(other, "other").response().body());
@@ -150,6 +151,72 @@ public class HistoryClearStorageTest {
     }
 
     @Test
+    public void lastBatchRemovesAtomicSidecarsEvenWhenTheMainFileIsGone() throws Exception {
+        store.save(row("finish", "Completed"));
+        var result = store.clearRecords("default");
+        assertEquals(3, result.work());
+        File[] files = Objects.requireNonNull(store.bodyDirectory().listFiles());
+        assertEquals(2, files.length);
+        for (File file : files) {
+            Files.write(new File(file + ".new").toPath(), new byte[] {1});
+            Files.write(new File(file + ".bak").toPath(), new byte[] {2});
+        }
+        Files.delete(files[0].toPath());
+        var plan = store.prepareCleanup("default");
+        var first = store.cleanupClearedHistory(plan, 2);
+        assertEquals(2, first.processed());
+        assertTrue(first.hasMore());
+        var last = store.cleanupClearedHistory(plan, 1);
+        assertEquals(1, last.processed());
+        assertFalse(last.hasMore());
+        assertEquals(0, Objects.requireNonNull(store.bodyDirectory().list()).length);
+        assertTrue(store.pendingHistoryCleanup().isEmpty());
+    }
+
+    @Test
+    public void bulkCleanupOnlyRemovesSidecarsForUnreferencedQueuedBodies() throws Exception {
+        var db = store.getWritableDatabase();
+        store.save(row("retained", "Completed"));
+        String retained =
+                android.database.DatabaseUtils.stringForQuery(
+                        db, "SELECT response_body FROM history WHERE id='retained'", null);
+        db.beginTransaction();
+        try {
+            for (int i = 0; i < HistoryStore.CLEANUP_BATCH_SIZE; i++) {
+                db.execSQL(
+                        "INSERT INTO history_body_garbage VALUES (?, 'default')",
+                        new Object[] {"bulk-" + i});
+            }
+            db.execSQL(
+                    "INSERT INTO history_body_garbage VALUES (?, 'default')",
+                    new Object[] {retained});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        var dir = store.bodyDirectory().toPath();
+        for (String file : List.of("bulk-0.bak", "bulk-1.new", retained + ".bak", "other.new"))
+            Files.write(dir.resolve(file), new byte[] {1});
+        collect("default");
+        assertFalse(Files.exists(dir.resolve("bulk-0.bak")));
+        assertFalse(Files.exists(dir.resolve("bulk-1.new")));
+        assertTrue(Files.exists(dir.resolve(retained)));
+        assertTrue(Files.exists(dir.resolve(retained + ".bak")));
+        assertTrue(Files.exists(dir.resolve("other.new")));
+        assertTrue(store.pendingHistoryCleanup().isEmpty());
+    }
+
+    @Test
+    public void invalidBodyNameAbortsCleanupWithoutDroppingTheQueue() throws Exception {
+        var db = store.getWritableDatabase();
+        db.execSQL("INSERT INTO history_body_garbage VALUES ('../other', 'default')");
+        assertThrows(
+                IOException.class,
+                () -> store.cleanupClearedHistory(store.prepareCleanup("default"), 128));
+        assertEquals(Long.valueOf(1), store.pendingHistoryCleanup().get("default"));
+    }
+
+    @Test
     public void unlinkFailureLeavesDurableWorkForRetry() throws Exception {
         store.save(row("retry", "Completed"));
         store.clearRecords("default");
@@ -166,7 +233,7 @@ public class HistoryClearStorageTest {
         File child = new File(blocked, "block");
         Files.write(child.toPath(), new byte[] {1});
         try {
-            store.cleanupClearedHistory("default", 128);
+            store.cleanupClearedHistory(store.prepareCleanup("default"), 128);
             fail("Expected cleanup failure");
         } catch (IOException expected) {
         }
@@ -187,6 +254,8 @@ public class HistoryClearStorageTest {
             db.execSQL("DROP TABLE " + table);
         db.execSQL("DROP INDEX history_request_body_ref");
         db.execSQL("DROP INDEX history_response_body_ref");
+        db.execSQL("DROP TABLE notes_current");
+        db.execSQL("DROP TABLE notes");
         db.setVersion(11);
         store.close();
         store = new HistoryStore(context, name);

@@ -1200,6 +1200,7 @@ public final class Session implements ProxyEngine.Listener {
     record HistoryClearResult(long requests) {}
 
     private static final class HistoryClear {
+        HistoryStore.Cleanup cleanup;
         volatile HistoryClearProgress progress =
                 new HistoryClearProgress(ClearPhase.WAITING, 0, 0, 0);
         final CompletableFuture<HistoryClearResult> result = new CompletableFuture<>();
@@ -1256,7 +1257,10 @@ public final class Session implements ProxyEngine.Listener {
         persistence.execute(
                 () -> {
                     try {
-                        var batch = store.cleanupClearedHistory(owner, 128);
+                        if (task.cleanup == null) task.cleanup = store.prepareCleanup(owner);
+                        var batch =
+                                store.cleanupClearedHistory(
+                                        task.cleanup, HistoryStore.CLEANUP_BATCH_SIZE);
                         var before = task.progress;
                         long done = before.itemsDone() + batch.processed();
                         task.progress =
@@ -1264,9 +1268,9 @@ public final class Session implements ProxyEngine.Listener {
                                         ClearPhase.STORAGE,
                                         before.requests(),
                                         done,
-                                        Math.max(before.itemsTotal(), done + batch.remaining()));
+                                        before.itemsTotal());
                         changed();
-                        if (batch.remaining() > 0) cleanupHistory(owner, task);
+                        if (batch.hasMore()) cleanupHistory(owner, task);
                         else {
                             historyClears.remove(owner, task);
                             task.result.complete(new HistoryClearResult(before.requests()));

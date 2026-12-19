@@ -430,10 +430,11 @@ public class BehaviorSettingsFlowTest {
                     store.capturePolicy("default"));
             var clearing = store.clearRecords("default");
             assertEquals(2, clearing.requests());
+            var plan = store.prepareCleanup("default");
             HistoryStore.CleanupBatch cleanup;
             do {
-                cleanup = store.cleanupClearedHistory("default", 128);
-            } while (cleanup.remaining() > 0);
+                cleanup = store.cleanupClearedHistory(plan, HistoryStore.CLEANUP_BATCH_SIZE);
+            } while (cleanup.hasMore());
             assertTrue(store.pendingHistoryCleanup().isEmpty());
             assertEquals(
                     new CapturePolicy(CapturePolicy.Bodies.NONE, 0),
