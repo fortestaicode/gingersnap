@@ -33,7 +33,7 @@
     <string name="ui_clear_history">"Clear history"</string>
     <string name="ui_clear_history_542310">"Clear history?"</string>
     <string name="ui_close">"Close"</string>
-    <string name="ui_data_stays_on_your_device_history_may_include_cookies_tokens_and_">"Data stays on your device. History may include cookies, tokens, and passwords; clear it from History. The CA private key stays in app-private storage and is never exported.\n\nMVP: HTTP/1.1, bodies up to 8 MiB. WebSocket, HTTP/2, HTTP/3, streaming, and file picker uploads are not supported. No root or VPN permissions required."</string>
+    <string name="ui_data_stays_on_your_device_history_may_include_cookies_tokens_and_">"Data stays on your device. History may include cookies, tokens, and passwords; clear it from History. The CA private key stays in app-private storage and is never exported.\n\nMVP: HTTP/1.1, bodies up to 8 MiB. WebSocket, HTTP/2, HTTP/3, and streaming are not supported. No root or VPN permissions required."</string>
     <string name="ui_drop">"Drop"</string>
     <string name="ui_enable_interception">"Enable interception"</string>
     <string name="ui_export">"Export: "</string>
@@ -597,4 +597,6 @@ Requests remain in History. New captured requests can make this entry appear aga
         <item quantity="one">%1$d error</item>
         <item quantity="other">%1$d errors</item>
     </plurals>
+    <string name="browser_file_picker_unavailable">Could not open the file picker.</string>
+    <string name="browser_file_unavailable">Could not access the selected files. Try choosing them again.</string>
 </resources>

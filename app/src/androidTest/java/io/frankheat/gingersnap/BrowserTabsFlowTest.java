@@ -1,6 +1,8 @@
 package io.frankheat.gingersnap;
 
+import android.app.Instrumentation;
 import android.content.*;
+import android.webkit.WebChromeClient.FileChooserParams;
 import android.os.*;
 import android.view.*;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -39,6 +41,7 @@ public class BrowserTabsFlowTest {
     private String original, fixture;
     private boolean running;
     private ServerSocket server;
+    private final BlockingQueue<String> uploads = new LinkedBlockingQueue<>();
     private final CountDownLatch desktopStylesRequested = new CountDownLatch(1),
             desktopStylesRelease = new CountDownLatch(1);
     private final Map<String, String> agents = new ConcurrentHashMap<>();
@@ -154,6 +157,10 @@ public class BrowserTabsFlowTest {
             String path = head.line().split(" ")[1];
             agents.put(path, head.get("User-Agent"));
             counts.computeIfAbsent(path, p -> new AtomicInteger()).incrementAndGet();
+            if (path.equals("/upload") && head.line().startsWith("POST ")) {
+                byte[] body = readBody(client.getInputStream(), head.headers(), false);
+                uploads.add(new String(body, StandardCharsets.UTF_8));
+            }
             if (path.equals("/desktop-delayed.css")) {
                 desktopStylesRequested.countDown();
                 desktopStylesRelease.await(10, TimeUnit.SECONDS);
@@ -1592,6 +1599,196 @@ public class BrowserTabsFlowTest {
                     view.dispatchTouchEvent(event);
                     event.recycle();
                 });
+    }
+
+    @Test
+    public void navigationCancelsFileChoiceOnceAndRejectsConcurrentRequests() throws Exception {
+        navigate("/one");
+        var instrumentation = InstrumentationRegistry.getInstrumentation();
+        IntentFilter filter = new IntentFilter(Intent.ACTION_OPEN_DOCUMENT);
+        filter.addCategory(Intent.CATEGORY_OPENABLE);
+        filter.addDataType("*/*");
+        var monitor =
+                instrumentation.addMonitor(
+                        filter,
+                        new Instrumentation.ActivityResult(
+                                android.app.Activity.RESULT_CANCELED, null),
+                        true);
+        var params =
+                new FileChooserParams() {
+                    public int getMode() {
+                        return MODE_OPEN;
+                    }
+
+                    public String[] getAcceptTypes() {
+                        return new String[0];
+                    }
+
+                    public boolean isCaptureEnabled() {
+                        return false;
+                    }
+
+                    public CharSequence getTitle() {
+                        return null;
+                    }
+
+                    public String getFilenameHint() {
+                        return null;
+                    }
+
+                    public Intent createIntent() {
+                        throw new AssertionError();
+                    }
+                };
+        AtomicInteger cancelled = new AtomicInteger();
+        try {
+            await(
+                    () ->
+                            read(
+                                    a ->
+                                            a.hasWindowFocus()
+                                                    && a.browserTabs.active().committedRevision
+                                                            >= 0));
+            scenario.onActivity(
+                    a -> {
+                        var view = a.browserTabs.active().view;
+                        var chrome = view.getWebChromeClient();
+                        assertTrue(
+                                chrome.onShowFileChooser(
+                                        view,
+                                        files -> {
+                                            assertNull(files);
+                                            cancelled.incrementAndGet();
+                                        },
+                                        params));
+                        assertFalse(chrome.onShowFileChooser(view, files -> fail(), params));
+                        assertEquals(0, cancelled.get());
+                        a.browserTabs.reload();
+                        assertEquals(1, cancelled.get());
+                    });
+            instrumentation.waitForIdleSync();
+            assertEquals(1, monitor.getHits());
+            assertEquals(1, cancelled.get());
+        } finally {
+            instrumentation.removeMonitor(monitor);
+        }
+    }
+
+    @Test
+    public void realFilePickerCancelsThenUploadsThroughHiddenInput() throws Exception {
+        Assume.assumeTrue(
+                Build.VERSION.SDK_INT >= 29
+                        && "true"
+                                .equals(
+                                        InstrumentationRegistry.getArguments()
+                                                .getString("real_picker")));
+        var resolver = context.getContentResolver();
+        String name = "Caffè " + UUID.randomUUID().toString().substring(0, 6) + ".txt";
+        ContentValues values = new ContentValues();
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+        values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+        var file =
+                resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        assertNotNull(file);
+        try {
+            try (var stream = resolver.openOutputStream(file)) {
+                stream.write("Gingersnap test payload".getBytes(StandardCharsets.UTF_8));
+            }
+            navigate("/upload");
+            js(
+                    """
+                    document.body.innerHTML = `<form><input hidden type=file accept=".txt" name=source>
+                    <button type=button style="position:fixed;inset:0;width:100%;height:100%">Pick</button></form>`;
+                    const input = document.querySelector('input');
+                    document.querySelector('button').onclick = () => input.click();
+                    input.onchange = () => fetch('/upload', {method:'POST', body:new FormData(input.form)});
+                    """);
+            var ui = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+            touchLink(false);
+            await(() -> node(ui.getRootInActiveWindow(), null, name) != null);
+            assertTrue(
+                    ui.performGlobalAction(
+                            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
+            await(() -> read(a -> a.hasWindowFocus()));
+            assertEquals("0", js("input.files.length"));
+            touchLink(false);
+            click(null, name);
+            String body = uploads.poll(12, TimeUnit.SECONDS);
+            assertNotNull(body);
+            assertTrue(body.contains("filename=\"" + name + "\""));
+            assertTrue(body.contains("Gingersnap test payload"));
+            assertFalse(body.contains("content://"));
+
+            String emptyName = "Empty " + name;
+            values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, emptyName);
+            var empty =
+                    resolver.insert(
+                            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            assertNotNull(empty);
+            try {
+                resolver.openOutputStream(empty).close();
+                js(
+                        """
+                        input.multiple = true;
+                        input.form.method = 'POST';
+                        input.form.enctype = 'multipart/form-data';
+                        input.onchange = () => input.form.submit();
+                        """);
+                touchLink(false);
+                await(() -> node(ui.getRootInActiveWindow(), null, emptyName) != null);
+                String prefix = ui.getRootInActiveWindow().getPackageName() + ":id/";
+                selectDocumentIcon(ui, prefix, name);
+                selectDocumentIcon(ui, prefix, emptyName);
+                click(prefix + "action_menu_select", null);
+                String multi = uploads.poll(12, TimeUnit.SECONDS);
+                assertNotNull(multi);
+                assertTrue(multi.contains("filename=\"" + name + "\""));
+                assertTrue(multi.contains("filename=\"" + emptyName + "\""));
+                assertTrue(multi.contains("Gingersnap test payload"));
+            } finally {
+                resolver.delete(empty, null, null);
+            }
+        } finally {
+            resolver.delete(file, null, null);
+        }
+    }
+
+    private void selectDocumentIcon(android.app.UiAutomation ui, String prefix, String target)
+            throws Exception {
+        ui.waitForIdle(300, 3000);
+        var bounds = new android.graphics.Rect();
+        var row = node(ui.getRootInActiveWindow(), null, target);
+
+        while (row != null && !row.isClickable()) row = row.getParent();
+        node(row, prefix + "icon", null).getBoundsInScreen(bounds);
+        // DocumentsUI uses the input tool type to distinguish selection from opening.
+        var finger = new MotionEvent.PointerProperties();
+        finger.id = 0;
+        finger.toolType = MotionEvent.TOOL_TYPE_FINGER;
+        var point = new MotionEvent.PointerCoords();
+        point.x = bounds.centerX();
+        point.y = bounds.centerY();
+        long down = SystemClock.uptimeMillis();
+        for (int action : new int[] {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+            MotionEvent event =
+                    MotionEvent.obtain(
+                            down,
+                            SystemClock.uptimeMillis(),
+                            action,
+                            1,
+                            new MotionEvent.PointerProperties[] {finger},
+                            new MotionEvent.PointerCoords[] {point},
+                            0,
+                            0,
+                            1,
+                            1,
+                            0,
+                            0,
+                            InputDevice.SOURCE_TOUCHSCREEN,
+                            0);
+            assertTrue(ui.injectInputEvent(event, true));
+            event.recycle();
+        }
     }
 
     @Test

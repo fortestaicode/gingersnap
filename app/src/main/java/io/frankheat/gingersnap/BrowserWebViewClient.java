@@ -2,6 +2,7 @@ package io.frankheat.gingersnap;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Message;
 import android.webkit.*;
@@ -235,6 +236,14 @@ final class BrowserWebViewClient extends WebViewClient implements DownloadListen
     }
 
     private final class Chrome extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(
+                WebView source, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            return current(source)
+                    && tabs.active() == tab
+                    && listener.chooseFiles(tab, callback, params);
+        }
+
         @Override
         public boolean onConsoleMessage(ConsoleMessage message) {
             if (!current(view) || tab.console == null || !project.equals(listener.consoleProject()))

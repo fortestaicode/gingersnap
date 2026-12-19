@@ -3,6 +3,7 @@ package io.frankheat.gingersnap;
 import android.annotation.SuppressLint;
 import android.content.*;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.*;
 import android.view.*;
 import android.webkit.*;
@@ -24,6 +25,11 @@ final class BrowserTabs {
         void message(String text);
 
         void tlsError();
+
+        default boolean chooseFiles(
+                Tab tab, ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams params) {
+            return false;
+        }
 
         default void download(DownloadController.Info info) {}
 
@@ -67,14 +73,22 @@ final class BrowserTabs {
                 used,
                 navigationAt = System.currentTimeMillis();
         WebView view;
+        ValueCallback<Uri[]> fileChoice;
         BrowserFrames frames;
         BrowserConsolePage console;
         BrowserDisplayMode displayMode;
         Bundle history;
         Bitmap icon, preview;
 
+        void finishFileChoice(Uri[] files) {
+            var callback = fileChoice;
+            fileChoice = null;
+            if (callback != null) callback.onReceiveValue(files);
+        }
+
         /** LOAD_NO_CACHE bypasses the HTTP cache, but Blink can share memory resources across tabs. */
         void prepareNavigation() {
+            finishFileChoice(null);
             if (view != null && view.getSettings().getCacheMode() == WebSettings.LOAD_NO_CACHE) {
                 view.clearCache(false);
                 cachePrepared = true;
@@ -258,6 +272,7 @@ final class BrowserTabs {
         previews.cancel(tab);
         for (Tab other : tabs)
             if (other.view != null) {
+                if (other != tab) other.finishFileChoice(null);
                 other.view.setId(other == tab ? R.id.webview : View.NO_ID);
                 other.view.setVisibility(other == tab ? View.VISIBLE : View.INVISIBLE);
                 if (other == tab && !paused) other.view.onResume();
@@ -758,6 +773,7 @@ final class BrowserTabs {
     private void destroy(Tab tab) {
         WebView view = tab.view;
         if (view == null) return;
+        tab.finishFileChoice(null);
         previews.cancel(tab);
         if (tab.console != null) {
             tab.console.dispose();

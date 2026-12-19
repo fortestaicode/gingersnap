@@ -1,6 +1,9 @@
 package io.frankheat.gingersnap;
 
+import android.net.Uri;
 import android.view.View;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.LinearLayout;
 import androidx.appcompat.app.AppCompatActivity;
@@ -36,6 +39,7 @@ final class BrowserScreen
     private final BrowserPreferences preferences;
     private final BrowserLibrary library;
     private final BrowserPage page;
+    private final BrowserFileChooser fileChooser;
     private final BrowserToolbar toolbar;
     final LinearLayout root;
     final BrowserTabs tabs;
@@ -61,6 +65,16 @@ final class BrowserScreen
         root = widgets.column(0);
         page = new BrowserPage(activity, widgets, this, this::refreshAllowed);
         tabs = page.tabs;
+        fileChooser =
+                new BrowserFileChooser(
+                        activity,
+                        tab ->
+                                tabs.active() == tab
+                                        && host.visible()
+                                        && canLoad()
+                                        && !session.changingProject
+                                        && !activity.isFinishing(),
+                        host::message);
         addressBar = new BrowserAddressController(activity, library, preferences, this, page);
         toolbar =
                 new BrowserToolbar(
@@ -316,6 +330,14 @@ final class BrowserScreen
     public void changed(boolean save) {
         renderBrowser();
         if (save) host.saveDraft();
+    }
+
+    @Override
+    public boolean chooseFiles(
+            BrowserTabs.Tab tab,
+            ValueCallback<Uri[]> callback,
+            WebChromeClient.FileChooserParams params) {
+        return fileChooser.show(tab, callback, params);
     }
 
     @Override
