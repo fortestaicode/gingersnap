@@ -93,6 +93,88 @@ public class RepeaterFloatingFlowTest {
         }
     }
 
+    private void drag(int id, float dx, float dy, int end) {
+        scenario.onActivity(
+                a -> {
+                    Rect bounds = rect(a.findViewById(id));
+                    long down = android.os.SystemClock.uptimeMillis();
+                    for (int i = 0; i <= 5; i++) {
+                        int action =
+                                i == 0
+                                        ? MotionEvent.ACTION_DOWN
+                                        : i == 5 ? end : MotionEvent.ACTION_MOVE;
+                        MotionEvent event =
+                                MotionEvent.obtain(
+                                        down,
+                                        down + i * 10,
+                                        action,
+                                        bounds.centerX() + i * dx * bounds.width() / 5,
+                                        bounds.centerY() + i * dy * bounds.height() / 5,
+                                        0);
+                        try {
+                            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+                            a.dispatchTouchEvent(event);
+                        } finally {
+                            event.recycle();
+                        }
+                    }
+                });
+    }
+
+    @Test
+    public void swipeBetweenMessagePanesKeepsDraftAndIgnoresVerticalAndCancelledDrags()
+            throws Exception {
+        await(() -> read(a -> a.findViewById(R.id.repeater_raw).getHeight() > 0));
+        Assume.assumeTrue(read(a -> a.findViewById(R.id.repeater_tabs).isShown()));
+        String draft =
+                read(a -> ((EditText) a.findViewById(R.id.repeater_raw)).getText().toString());
+        drag(R.id.repeater_raw, -.35f, 0, MotionEvent.ACTION_CANCEL);
+        drag(R.id.repeater_raw, 0, -.3f, MotionEvent.ACTION_UP);
+        assertTrue(read(a -> a.findViewById(R.id.repeater_raw).isShown()));
+        drag(R.id.repeater_raw, -.35f, 0, MotionEvent.ACTION_UP);
+        await(
+                () ->
+                        read(
+                                a ->
+                                        a.findViewById(R.id.tool_response_pane).isShown()
+                                                && a.findViewById(R.id.tool_response_pane)
+                                                                .getWidth()
+                                                        > 0));
+        drag(R.id.tool_response_pane, .35f, 0, MotionEvent.ACTION_UP);
+        await(() -> read(a -> a.findViewById(R.id.repeater_raw).isShown()));
+        assertEquals(
+                draft,
+                read(a -> ((EditText) a.findViewById(R.id.repeater_raw)).getText().toString()));
+    }
+
+    @Test
+    public void scrollableEditorReceivesEntireDragAndTabsStillSwipe() throws Exception {
+        var lastEvent = new java.util.concurrent.atomic.AtomicInteger(-1);
+        await(() -> read(a -> a.findViewById(R.id.repeater_raw).getHeight() > 0));
+        Assume.assumeTrue(read(a -> a.findViewById(R.id.repeater_tabs).isShown()));
+        scenario.onActivity(
+                a -> {
+                    EditText field = a.findViewById(R.id.repeater_raw);
+                    field.setText(
+                            "GET / HTTP/1.1\nHost: example.test\n\n"
+                                    + ("x".repeat(300) + "\n").repeat(45));
+                    field.requestFocus();
+                    field.setHorizontallyScrolling(true);
+                    field.setOnTouchListener(
+                            (v, event) -> {
+                                lastEvent.set(event.getActionMasked());
+                                return false;
+                            });
+                    field.setSelection(0);
+                });
+        await(() -> read(a -> a.findViewById(R.id.repeater_raw).canScrollHorizontally(1)));
+        drag(R.id.repeater_raw, -.35f, 0, MotionEvent.ACTION_UP);
+        // Intercepting the drag would send ACTION_CANCEL to the field instead.
+        assertEquals(MotionEvent.ACTION_UP, lastEvent.get());
+        drag(R.id.repeater_tabs, -.45f, 0, MotionEvent.ACTION_UP);
+        await(() -> read(a -> a.findViewById(R.id.tool_response_pane).isShown()));
+    }
+
     @Test
     public void defaultLayoutHasOnlyContextAndSelectorWithFloatingActions() throws Exception {
         await(() -> read(a -> a.findViewById(R.id.replay_send).getHeight() > 0));

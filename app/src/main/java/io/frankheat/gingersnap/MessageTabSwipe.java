@@ -1,28 +1,25 @@
 package io.frankheat.gingersnap;
 
 import android.animation.ValueAnimator;
-import android.content.Context;
 import android.view.*;
-import android.widget.FrameLayout;
+import android.widget.TextView;
 import androidx.dynamicanimation.animation.*;
 import com.google.android.material.motion.MotionUtils;
 import com.google.android.material.tabs.TabLayout;
 
-/** Horizontal gestures belong to the selector only; message selection and editing stay native. */
-@android.annotation.SuppressLint("ViewConstructor")
-final class MessageTabSwipe extends FrameLayout {
+/** One gesture and indicator animation for the tabs and the visible message. */
+final class MessageTabSwipe {
     private final TabLayout tabs;
     private final int slop;
-    private float x, y, progress;
+    private float x, y, progress, distance;
     private int start, target;
     private boolean dragging, blocked;
     private final SpringAnimation spring;
 
-    MessageTabSwipe(Context context, TabLayout tabs) {
-        super(context);
+    MessageTabSwipe(TabLayout tabs) {
+        var context = tabs.getContext();
         this.tabs = tabs;
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
-        addView(tabs, new LayoutParams(-1, -1));
         spring = new SpringAnimation(new FloatValueHolder());
         spring.setSpring(
                 MotionUtils.resolveThemeSpringForce(
@@ -47,8 +44,28 @@ final class MessageTabSwipe extends FrameLayout {
         tabs.setScrollPosition(target, 0, true, true);
     }
 
-    @Override
-    public boolean onInterceptTouchEvent(MotionEvent event) {
+    // Decide once at touch-down. Reaching the end of a long line must not turn
+    // an ongoing text scroll into a tab change.
+    private static boolean reserved(View view, float x, float y) {
+        if (view.canScrollHorizontally(-1)
+                || view.canScrollHorizontally(1)
+                || view instanceof TextView text && text.hasSelection()) return true;
+        if (view instanceof ViewGroup group) {
+            for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                View child = group.getChildAt(i);
+                float cx = x + group.getScrollX() - child.getX();
+                float cy = y + group.getScrollY() - child.getY();
+                if (child.getVisibility() == View.VISIBLE
+                        && cx >= 0
+                        && cy >= 0
+                        && cx < child.getWidth()
+                        && cy < child.getHeight()) return reserved(child, cx, cy);
+            }
+        }
+        return false;
+    }
+
+    boolean intercept(MotionEvent event, View bar, View pane) {
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             if (spring.isRunning()) {
                 spring.cancel();
@@ -57,30 +74,49 @@ final class MessageTabSwipe extends FrameLayout {
             x = event.getX();
             y = event.getY();
             start = tabs.getSelectedTabPosition();
-            dragging = blocked = false;
+            dragging = false;
             progress = 0;
+            boolean toolbar = y < bar.getBottom();
+            float left = bar.getX() + tabs.getX();
+            blocked =
+                    toolbar
+                            ? x < left || x >= left + tabs.getWidth()
+                            : reserved(pane, x - pane.getX(), y - pane.getY());
+            distance = (toolbar ? tabs : pane).getWidth() / 2f;
         }
-        if (event.getActionMasked() == MotionEvent.ACTION_MOVE && !blocked) {
-            float dx = event.getX() - x, dy = event.getY() - y;
-            if (Math.abs(dy) > slop && Math.abs(dy) >= Math.abs(dx)) {
-                blocked = true;
-                return false;
-            }
-            if (Math.abs(dx) > slop && Math.abs(dx) > 1.5f * Math.abs(dy)) {
-                dragging = true;
-                getParent().requestDisallowInterceptTouchEvent(true);
-                return true;
-            }
+        return tryDrag(event);
+    }
+
+    private boolean tryDrag(MotionEvent event) {
+        if (event.getPointerCount() > 1
+                || event.getEventTime() - event.getDownTime()
+                        >= ViewConfiguration.getLongPressTimeout()) blocked = true;
+        if (event.getActionMasked() != MotionEvent.ACTION_MOVE || blocked) return false;
+        float dx = event.getX() - x, dy = event.getY() - y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) <= slop) return false;
+        blocked = Math.abs(dx) <= 1.5f * Math.abs(dy) || !toward(dx);
+        if (!blocked) {
+            dragging = true;
+            tabs.getParent().requestDisallowInterceptTouchEvent(true);
+            drawProgress(Math.abs(dx) / Math.max(1, distance));
         }
         return dragging;
     }
 
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
+    private boolean toward(float dx) {
+        return (start == 0) != (tabs.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL)
+                ? dx < 0
+                : dx > 0;
+    }
+
+    boolean touch(MotionEvent event) {
+        if (!dragging) {
+            tryDrag(event);
+            return !blocked;
+        }
         float dx = event.getX() - x;
-        boolean toward = start == 0 ? dx < 0 : dx > 0;
-        if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
-            drawProgress(toward ? Math.abs(dx) / Math.max(1, getWidth() / 2f) : 0);
+        if (event.getActionMasked() == MotionEvent.ACTION_MOVE && event.getPointerCount() == 1) {
+            drawProgress(toward(dx) ? Math.abs(dx) / Math.max(1, distance) : 0);
             return true;
         }
         if (event.getActionMasked() == MotionEvent.ACTION_UP
@@ -88,8 +124,9 @@ final class MessageTabSwipe extends FrameLayout {
                 || event.getPointerCount() > 1) {
             boolean commit =
                     event.getActionMasked() == MotionEvent.ACTION_UP
-                            && toward
-                            && Math.abs(dx) >= 48 * getResources().getDisplayMetrics().density;
+                            && toward(dx)
+                            && Math.abs(dx) >= 48 * tabs.getResources().getDisplayMetrics().density;
+            blocked = true;
             target = commit ? 1 - start : start;
             dragging = false;
             if (!ValueAnimator.areAnimatorsEnabled()) {
@@ -104,9 +141,10 @@ final class MessageTabSwipe extends FrameLayout {
         return true;
     }
 
-    @Override
-    protected void onDetachedFromWindow() {
+    void cancel() {
         spring.cancel();
-        super.onDetachedFromWindow();
+        dragging = false;
+        blocked = true;
+        tabs.setScrollPosition(tabs.getSelectedTabPosition(), 0, true, true);
     }
 }

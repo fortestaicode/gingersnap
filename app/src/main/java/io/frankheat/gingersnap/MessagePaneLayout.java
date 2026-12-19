@@ -12,8 +12,14 @@ final class MessagePaneLayout extends LinearLayout {
     final TabLayout tabs;
     private final View requestOptions, responseOptions, requestContent;
     private View empty;
-    private final LinearLayout readBar, requestPane, responsePane, requestHeading, responseHeading;
-    private final View divider, selector;
+    private final LinearLayout panes,
+            readBar,
+            requestPane,
+            responsePane,
+            requestHeading,
+            responseHeading;
+    private final View divider;
+    private final MessageTabSwipe swipe;
     private View contextLabel;
     private final java.util.List<View> trailing = new java.util.ArrayList<>();
     private Runnable requestTop = () -> {}, responseTop = () -> {};
@@ -58,8 +64,8 @@ final class MessagePaneLayout extends LinearLayout {
             ExpressiveUi.selector(tabs, false, 4);
             tabs.addTab(tabs.newTab().setText(R.string.ui_request));
             tabs.addTab(tabs.newTab().setText(R.string.ui_response));
-            selector = new MessageTabSwipe(context, tabs);
-            readBar.addView(selector, new LayoutParams(0, -1, 1));
+            swipe = new MessageTabSwipe(tabs);
+            readBar.addView(tabs, new LayoutParams(0, -1, 1));
             tabs.addOnTabSelectedListener(
                     new TabLayout.OnTabSelectedListener() {
                         public void onTabSelected(TabLayout.Tab tab) {
@@ -75,13 +81,13 @@ final class MessagePaneLayout extends LinearLayout {
                     });
         } else {
             tabs = null;
-            selector = null;
+            swipe = null;
             contextLabel = new View(context);
             readBar.addView(contextLabel, new LayoutParams(0, -1, 1));
         }
         move(requestOptions, readBar);
         if (responseOptions != null) move(responseOptions, readBar);
-        LinearLayout panes = new LinearLayout(context);
+        panes = new LinearLayout(context);
         panes.setOrientation(HORIZONTAL);
         addView(panes, new LayoutParams(-1, 0, 1));
         requestHeading = heading(R.string.ui_request);
@@ -101,6 +107,24 @@ final class MessagePaneLayout extends LinearLayout {
             responsePane = null;
         }
         render();
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent event) {
+        return swipe != null && !wide && swipe.intercept(event, readBar, panes);
+    }
+
+    @Override
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    public boolean onTouchEvent(MotionEvent event) {
+        // Empty space in the editor may have no child touch target.
+        return swipe != null && !wide && swipe.touch(event) || super.onTouchEvent(event);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (swipe != null) swipe.cancel();
+        super.onDetachedFromWindow();
     }
 
     void singleVersions(View picker, boolean visible) {
@@ -337,7 +361,7 @@ final class MessagePaneLayout extends LinearLayout {
         if (responsePane != null) {
             responsePane.setVisibility(wide || response ? VISIBLE : GONE);
             responseHeading.setVisibility(wide ? VISIBLE : GONE);
-            selector.setVisibility(wide ? GONE : VISIBLE);
+            tabs.setVisibility(wide ? GONE : VISIBLE);
         }
         requestOptions.setVisibility(
                 optionsVisible && (wide || !response) && available ? VISIBLE : GONE);
@@ -374,6 +398,7 @@ final class MessagePaneLayout extends LinearLayout {
         boolean next =
                 responsePane != null && AdaptiveLayout.expanded(getContext()) && width >= dp(900);
         if (wide == next) return;
+        swipe.cancel();
         wide = next;
         move(requestOptions, wide ? requestHeading : readBar);
         move(responseOptions, wide ? responseHeading : readBar);
