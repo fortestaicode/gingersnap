@@ -43,6 +43,7 @@ final class InterceptScreen {
     private LinearLayout headingPanel;
     private MaterialButton forward, drop;
     private InterceptionControls settingsDialog;
+    private InterceptQueueSheet queue;
     private String settingsOwner = "";
     private final Set<androidx.appcompat.widget.PopupMenu> menus = new HashSet<>();
     private String owner,
@@ -107,7 +108,7 @@ final class InterceptScreen {
         syncing = true;
         enabledSwitch.setChecked(session.engine != null && session.engine.intercepting());
         syncing = false;
-        render(session.engine == null ? List.of() : session.engine.pending());
+        render(waiting());
     }
 
     void restoreState(Bundle state) {
@@ -151,6 +152,7 @@ final class InterceptScreen {
             settingsDialog = null;
             settingsOwner = "";
         }
+        closeQueue();
         for (var menu : List.copyOf(menus)) menu.dismiss();
         menus.clear();
     }
@@ -318,38 +320,33 @@ final class InterceptScreen {
     }
 
     private void showQueue() {
-        if (session.engine == null || session.engine.pending().isEmpty()) return;
-        View anchor = view.findViewById(R.id.intercept_queue_picker);
-        String owner = session.projectId();
-        var menu = new androidx.appcompat.widget.PopupMenu(context, anchor);
-        int index = 0;
-        for (Pending item : session.engine.pending()) {
-            String label =
-                    item.number()
-                            + " · "
-                            + getString(
-                                    item.responseStage()
-                                            ? R.string.ui_response
-                                            : R.string.ui_request)
-                            + " · "
-                            + item.exchange().request().uri().getHost();
-            menu.getMenu()
-                    .add(0, View.generateViewId(), index++, label)
-                    .setCheckable(true)
-                    .setChecked(item.key().equals(selectedPending))
-                    .setOnMenuItemClickListener(
-                            clicked -> {
-                                if (!disposed
-                                        && owner.equals(session.projectId())
-                                        && session.engine != null) {
-                                    selectedPending = item.key();
-                                    render(session.engine.pending());
-                                }
-                                return true;
-                            });
-        }
-        menu.getMenu().setGroupCheckable(0, true, true);
-        showMenu(menu);
+        if (queue != null
+                || disposed
+                || session.changingProject
+                || !owner.equals(session.projectId())) return;
+        var pending = waiting();
+        if (pending.isEmpty()) return;
+        var sheet = new InterceptQueueSheet(context, this::selectPending);
+        queue = sheet;
+        sheet.setOnDismissListener(
+                d -> {
+                    if (queue == sheet) queue = null;
+                });
+        sheet.render(pending, selectedPending);
+        sheet.show();
+    }
+
+    private void closeQueue() {
+        if (queue != null) queue.dismiss();
+        queue = null;
+    }
+
+    private void selectPending(String key) {
+        if (disposed || session.changingProject || !owner.equals(session.projectId())) return;
+        var pending = waiting();
+        // A message may have left the queue while the tap was in flight.
+        if (pending.stream().anyMatch(item -> item.key().equals(key))) selectedPending = key;
+        render(pending);
     }
 
     private void decide(boolean discard) {
@@ -366,19 +363,13 @@ final class InterceptScreen {
                             : session.engine.decideResponse(
                                     selectedPending, discard ? null : editedInterceptResponse());
             if (!applied) message(getString(R.string.intercept_no_longer_pending));
-            render(session.engine.pending());
+            render(waiting());
         } catch (Exception e) {
             message(e.getMessage());
         }
     }
 
-    private void updateContext() {
-        List<Pending> waiting = session.engine == null ? List.of() : session.engine.pending();
-        Pending current =
-                waiting.stream()
-                        .filter(p -> p.key().equals(selectedPending))
-                        .findFirst()
-                        .orElse(null);
+    private void updateContext(Pending current, int count) {
         String label =
                 current == null
                         ? getString(R.string.ui_interception)
@@ -398,7 +389,7 @@ final class InterceptScreen {
                                                 ? R.string.ui_response
                                                 : R.string.ui_request),
                                 current.number(),
-                                waiting.size());
+                                count);
         workspace.contextLabel(label, description);
     }
 
@@ -420,16 +411,16 @@ final class InterceptScreen {
         if (!disposed) captureCurrent();
     }
 
+    private List<Pending> waiting() {
+        if (session.engine == null) return List.of();
+        return session.engine.pending().stream()
+                .filter(p -> !(p.responseStage() ? p.responseDecision() : p.decision()).isDone())
+                .toList();
+    }
+
     private void render(List<Pending> pending) {
         if (disposed) return;
         if (!owner.equals(session.projectId())) projectChanged();
-        pending =
-                pending.stream()
-                        .filter(
-                                p ->
-                                        !(p.responseStage() ? p.responseDecision() : p.decision())
-                                                .isDone())
-                        .toList();
         Pending selected =
                 pending.stream()
                         .filter(p -> p.key().equals(selectedPending))
@@ -443,6 +434,7 @@ final class InterceptScreen {
         destination.bind(nextId);
         selectedPending = nextId;
         if (selected == null) {
+            closeQueue();
             if (!shownPending.isEmpty()) {
                 destination.setText("");
                 workspace.setDraft("");
@@ -505,7 +497,8 @@ final class InterceptScreen {
         raw.setEnabled(available);
         forward.setEnabled(available);
         drop.setEnabled(available);
-        updateContext();
+        updateContext(selected, pending.size());
+        if (queue != null && queue.isShowing()) queue.render(pending, nextId);
     }
 
     void saveDrafts() {

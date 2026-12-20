@@ -180,7 +180,7 @@
 <item name="history_search_clear" type="id"/><item name="history_query_bar" type="id"/><item name="ux_empty_action" type="id"/>
 <item name="history_card_method" type="id"/><item name="history_card_host" type="id"/><item name="history_card_status" type="id"/>
 <item type="id" name="message_read_controls"/>
-<item type="id" name="repeater_session_picker"/><item type="id" name="intercept_queue_picker"/><item type="id" name="editor_context_bar"/><item type="id" name="intercept_heading"/>
+<item type="id" name="repeater_session_picker"/><item type="id" name="intercept_queue_picker"/><item type="id" name="intercept_queue_list"/><item type="id" name="editor_context_bar"/><item type="id" name="intercept_heading"/>
 <item type="id" name="repeater_editor_surface"/><item type="id" name="repeater_floating_actions"/><item type="id" name="repeater_sessions_sheet"/><item type="id" name="repeater_sessions_list"/><item type="id" name="repeater_request_drag"/><item type="id" name="repeater_move_before"/><item type="id" name="repeater_move_after"/>
 <item type="id" name="intercept_editor_options"/>
 <item type="id" name="exchange_editor_surface"/><item type="id" name="exchange_floating_actions"/>

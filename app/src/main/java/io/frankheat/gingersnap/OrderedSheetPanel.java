@@ -34,10 +34,17 @@ final class OrderedSheetPanel extends LinearLayout {
     }
 
     void install(BottomSheetDialog dialog) {
+        install(dialog, maxHeight());
+    }
+
+    private int maxHeight() {
+        return (int) (getResources().getDisplayMetrics().heightPixels * .70);
+    }
+
+    void install(BottomSheetDialog dialog, int height) {
         dialog.setContentView(this);
-        setLayoutParams(
-                new FrameLayout.LayoutParams(
-                        -1, (int) (getResources().getDisplayMetrics().heightPixels * .70)));
+        setLayoutParams(new FrameLayout.LayoutParams(-1, height));
+        if (height == LayoutParams.WRAP_CONTENT) dialog.getBehavior().setMaxHeight(maxHeight());
         dialog.getBehavior().setSkipCollapsed(true);
     }
 

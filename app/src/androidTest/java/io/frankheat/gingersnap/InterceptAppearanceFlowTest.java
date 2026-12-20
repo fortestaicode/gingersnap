@@ -113,6 +113,47 @@ public class InterceptAppearanceFlowTest {
         return socket;
     }
 
+    private boolean visible(String text) {
+        var root =
+                InstrumentationRegistry.getInstrumentation()
+                        .getUiAutomation()
+                        .getRootInActiveWindow();
+        return root != null && !root.findAccessibilityNodeInfosByText(text).isEmpty();
+    }
+
+    @Test
+    public void openQueueTracksArrivalsAndClosesWhenEmpty() throws Exception {
+        try (var origin = new UploadFixture();
+                var scenario = launch()) {
+            var engine = session().engine;
+            engine.setInterceptionPolicy(new InterceptPolicy(true, false, ""));
+            engine.setIntercept(true);
+            try (var first = pending(origin.url() + "/first?private=hidden")) {
+                await(
+                        () ->
+                                read(
+                                        scenario,
+                                        a ->
+                                                a.findViewById(R.id.intercept_queue_picker)
+                                                        .isShown()));
+                RepeaterUi.options(scenario, R.id.intercept_queue_picker);
+                await(() -> visible("Intercept queue") && visible("GET /upload/first"));
+                assertFalse(visible("private=hidden"));
+                String key = engine.pending().get(0).key();
+                try (var second = pending(origin.url() + "/second")) {
+                    await(() -> visible("GET /upload/second"));
+                    String secondKey = engine.pending().get(1).key();
+                    assertTrue(engine.decide(key, null));
+                    await(() -> !visible("GET /upload/first") && visible("GET /upload/second"));
+                    assertTrue(engine.decide(secondKey, null));
+                    await(() -> !visible("Intercept queue") && visible("No pending messages"));
+                }
+            } finally {
+                engine.setIntercept(false);
+            }
+        }
+    }
+
     @Test
     public void queueOnlySelectsMessagesAndForwardHasConsistentForeground() throws Exception {
         try (var origin = new UploadFixture();

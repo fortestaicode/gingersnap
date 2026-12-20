@@ -1,0 +1,68 @@
+package io.frankheat.gingersnap;
+
+import android.content.Context;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.radiobutton.MaterialRadioButton;
+import com.google.android.material.textview.MaterialTextView;
+
+/** Shared selection and spacing for bottom sheet lists. */
+class SheetChoiceRow extends LinearLayout {
+    final MaterialRadioButton radio;
+    final MaterialTextView title, subtitle;
+
+    SheetChoiceRow(Context context) {
+        super(context);
+        setGravity(Gravity.CENTER_VERTICAL);
+        setPadding(dp(4), dp(4), dp(4), dp(4));
+        setMinimumHeight(dp(72));
+        var params = new RecyclerView.LayoutParams(-1, -2);
+        params.bottomMargin = dp(4);
+        setLayoutParams(params);
+        radio = new MaterialRadioButton(context);
+        radio.setClickable(false);
+        radio.setFocusable(false);
+        radio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        addView(radio, new LayoutParams(dp(48), dp(48)));
+        var labels = new LinearLayout(context);
+        labels.setOrientation(VERTICAL);
+        title = new MaterialTextView(context);
+        title.setTextSize(16);
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        subtitle = new MaterialTextView(context);
+        subtitle.setTextSize(12);
+        subtitle.setTextColor(
+                MaterialColors.getColor(
+                        this, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        subtitle.setSingleLine(true);
+        subtitle.setEllipsize(TextUtils.TruncateAt.END);
+        labels.addView(title);
+        labels.addView(subtitle);
+        addView(labels, new LayoutParams(0, -2, 1));
+    }
+
+    void bind(String label, String detail, boolean selected) {
+        title.setText(label);
+        subtitle.setText(detail);
+        subtitle.setVisibility(detail == null ? GONE : VISIBLE);
+        radio.setChecked(selected);
+        setBackground(
+                ExpressiveUi.rowRipple(
+                        this,
+                        MaterialColors.getColor(
+                                this,
+                                selected
+                                        ? com.google.android.material.R.attr.colorPrimaryContainer
+                                        : com.google.android.material.R.attr
+                                                .colorSurfaceContainerLow)));
+    }
+
+    final int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}
