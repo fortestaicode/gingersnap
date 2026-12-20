@@ -24,7 +24,6 @@ final class BrowserStorageView extends LinearLayout {
     private BrowserPageStorage.Kind kind = BrowserPageStorage.Kind.LOCAL;
     private final TabLayout tabs;
     private final TextInputEditText search;
-    private final TextInputLayout searchBox;
     private final MaterialTextView state;
     private final MaterialButton add, options;
     private final RecyclerView list;
@@ -75,17 +74,9 @@ final class BrowserStorageView extends LinearLayout {
         LinearLayout controls = new LinearLayout(context);
         controls.setGravity(Gravity.CENTER_VERTICAL);
         body.addView(controls, new LayoutParams(-1, -2));
-        TextInputLayout box =
-                new TextInputLayout(
-                        context, null, com.google.android.material.R.attr.textInputOutlinedStyle);
-        searchBox = box;
-        box.setHint(R.string.storage_search);
-        box.setBoxCornerRadii(dp(28), dp(28), dp(28), dp(28));
-        search = new TextInputEditText(box.getContext());
-        search.setId(R.id.browser_storage_search);
-        search.setSingleLine(true);
-        search.setTextSize(16);
-        box.addView(search);
+        ToolSearchBar box =
+                new ToolSearchBar(context, R.id.browser_storage_search, R.string.storage_search);
+        search = box.input;
         controls.addView(box, new LayoutParams(0, -2, 1));
         add = icon(R.drawable.ic_add, R.string.storage_add, () -> edit(null));
         add.setId(R.id.browser_storage_add);
@@ -118,7 +109,7 @@ final class BrowserStorageView extends LinearLayout {
                 new TabLayout.OnTabSelectedListener() {
                     public void onTabSelected(TabLayout.Tab tab) {
                         kind = BrowserPageStorage.Kind.values()[tab.getPosition()];
-                        searchBox.setHint(
+                        search.setHint(
                                 kind == BrowserPageStorage.Kind.COOKIES
                                         ? R.string.storage_search_cookies
                                         : R.string.storage_search);

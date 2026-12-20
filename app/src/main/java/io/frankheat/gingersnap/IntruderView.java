@@ -327,19 +327,10 @@ final class IntruderView extends LinearLayout {
         progress.setPadding(0, dp(8), 0, dp(8));
         resultPage.addView(progress);
         LinearLayout resultSearch = row();
-        search = new TextInputEditText(activity);
-        search.setId(R.id.intruder_search);
-        search.setSingleLine(true);
-        search.setHint("Search results");
-        search.setTextSize(15);
-        search.setPadding(dp(16), 0, dp(16), 0);
-        MaterialCardView searchBox = card();
-        searchBox.setRadius(dp(24));
-        searchBox.setCardBackgroundColor(
-                color(com.google.android.material.R.attr.colorSurfaceContainerHighest));
-        searchBox.addView(search, new FrameLayout.LayoutParams(-1, -1));
-        search.setBackground(null);
-        resultSearch.addView(searchBox, new LayoutParams(0, dp(48), 1));
+        ToolSearchBar searchBox =
+                new ToolSearchBar(activity, R.id.intruder_search, R.string.intruder_search);
+        search = searchBox.input;
+        resultSearch.addView(searchBox, new LayoutParams(0, -2, 1));
         resultOptions = icon(R.drawable.ic_more, "Result options", this::resultMenu);
         resultSearch.addView(resultOptions, new LayoutParams(dp(48), dp(48)));
         resultPage.addView(resultSearch);

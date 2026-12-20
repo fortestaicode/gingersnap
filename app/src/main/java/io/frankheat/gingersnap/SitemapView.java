@@ -103,24 +103,14 @@ final class SitemapView extends LinearLayout {
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
         int inset = getResources().getDimensionPixelSize(R.dimen.tool_search_inset);
         searchRow.setPadding(inset, inset, inset, dp(8));
-        MaterialCardView searchBox = surface();
-        searchBox.setRadius(dp(28));
-        searchBox.setCardBackgroundColor(
-                color(com.google.android.material.R.attr.colorSurfaceContainerHigh));
-        search = new androidx.appcompat.widget.AppCompatEditText(context);
-        search.setId(R.id.sitemap_search);
+        ToolSearchBar searchBox =
+                new ToolSearchBar(context, R.id.sitemap_search, R.string.sitemap_search);
+        search = searchBox.input;
         search.setSaveEnabled(false);
-        search.setHint(R.string.sitemap_search);
-        search.setTextSize(16);
-        search.setSingleLine(true);
-        search.setBackground(null);
-        search.setPadding(dp(16), 0, dp(16), 0);
-        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         search.setInputType(
                 android.text.InputType.TYPE_CLASS_TEXT
                         | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        searchBox.addView(search, new FrameLayout.LayoutParams(-1, -1));
-        searchRow.addView(searchBox, new LayoutParams(0, dp(48), 1));
+        searchRow.addView(searchBox, new LayoutParams(0, -2, 1));
         removeSelection =
                 icon(
                         R.drawable.ic_delete,

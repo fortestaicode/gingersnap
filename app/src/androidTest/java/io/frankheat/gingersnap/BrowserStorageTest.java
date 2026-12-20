@@ -589,10 +589,6 @@ public class BrowserStorageTest {
                         a -> {
                             var dialog = hubDialog(a);
                             View box = dialog.findViewById(R.id.browser_storage_search);
-                            while (!(box
-                                    instanceof
-                                    com.google.android.material.textfield.TextInputLayout))
-                                box = (View) box.getParent();
                             View list = dialog.findViewById(R.id.browser_storage_list);
                             int[] field = new int[2], rows = new int[2];
                             box.getLocationOnScreen(field);

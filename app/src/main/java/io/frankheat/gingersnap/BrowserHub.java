@@ -541,19 +541,14 @@ final class BrowserHub {
         LinearLayout content = column(16);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
         AdaptiveLayout.readable(root, content);
-        TextInputLayout box =
-                new TextInputLayout(
-                        activity, null, com.google.android.material.R.attr.textInputOutlinedStyle);
-        box.setHint(
-                s(
+        ToolSearchBar box =
+                new ToolSearchBar(
+                        activity,
+                        R.id.browser_library_search,
                         screen == Screen.HISTORY
                                 ? R.string.browser_search_history
-                                : R.string.browser_search_bookmarks));
-        search = new TextInputEditText(box.getContext());
-        search.setId(R.id.browser_library_search);
-        search.setSingleLine(true);
-        search.setTextSize(16);
-        box.addView(search);
+                                : R.string.browser_search_bookmarks);
+        search = box.input;
         content.addView(box);
         if (screen == Screen.HISTORY) {
             content.setPadding(0, dp(16), 0, dp(16));

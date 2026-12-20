@@ -58,20 +58,11 @@ final class BrowserConsoleView extends LinearLayout {
         LinearLayout searchRow = new LinearLayout(context);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
         searchRow.setPadding(dp(12), dp(4), dp(12), dp(4));
-        MaterialCardView searchBox = card();
-        searchBox.setRadius(dp(28));
-        searchBox.setCardBackgroundColor(
-                color(com.google.android.material.R.attr.colorSurfaceContainerHigh));
-        search = new TextInputEditText(context);
-        search.setId(R.id.console_search);
-        search.setHint(R.string.console_search);
-        search.setSingleLine(true);
-        search.setTextSize(16);
-        search.setBackground(null);
-        search.setPadding(dp(16), 0, dp(16), 0);
+        ToolSearchBar searchBox =
+                new ToolSearchBar(context, R.id.console_search, R.string.console_search);
+        search = searchBox.input;
         search.setFilters(new InputFilter[] {new InputFilter.LengthFilter(512)});
-        searchBox.addView(search, new FrameLayout.LayoutParams(-1, -1));
-        searchRow.addView(searchBox, new LayoutParams(0, dp(48), 1));
+        searchRow.addView(searchBox, new LayoutParams(0, -2, 1));
         MaterialButton filter = icon(R.drawable.ic_filter, R.string.console_filters, this::filters);
         filter.setId(R.id.console_filter);
         searchRow.addView(filter, new LayoutParams(dp(48), dp(48)));

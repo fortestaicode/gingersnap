@@ -9,7 +9,6 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.radiobutton.MaterialRadioButton;
-import com.google.android.material.textfield.*;
 import com.google.android.material.textview.MaterialTextView;
 import com.google.android.material.color.MaterialColors;
 import java.util.*;
@@ -130,18 +129,9 @@ final class BrowserFrameSelector extends LinearLayout {
         LinearLayout body = new LinearLayout(getContext());
         body.setOrientation(VERTICAL);
         body.setPadding(dp(12), dp(4), dp(12), 0);
-        TextInputLayout box =
-                new TextInputLayout(
-                        getContext(),
-                        null,
-                        com.google.android.material.R.attr.textInputOutlinedStyle);
-        box.setHint(R.string.frame_search);
-        box.setBoxCornerRadii(dp(28), dp(28), dp(28), dp(28));
-        search = new TextInputEditText(box.getContext());
-        search.setId(R.id.browser_frame_search);
-        search.setSingleLine(true);
-        search.setTextSize(16);
-        box.addView(search);
+        ToolSearchBar box =
+                new ToolSearchBar(getContext(), R.id.browser_frame_search, R.string.frame_search);
+        search = box.input;
         body.addView(box, new LayoutParams(-1, -2));
         list = new ListView(getContext());
         list.setId(R.id.browser_frame_list);
@@ -151,7 +141,9 @@ final class BrowserFrameSelector extends LinearLayout {
         adapter = new Choices();
         list.setAdapter(adapter);
         int height = Math.min(dp(480), getResources().getDisplayMetrics().heightPixels / 2);
-        body.addView(list, new LayoutParams(-1, height));
+        LayoutParams listParams = new LayoutParams(-1, height);
+        listParams.topMargin = dp(8);
+        body.addView(list, listParams);
         list.setOnItemClickListener(
                 (parent, row, index, id) -> {
                     Choice choice = adapter.values.get(index);

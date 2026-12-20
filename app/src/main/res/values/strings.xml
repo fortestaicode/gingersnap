@@ -493,6 +493,7 @@ Requests remain in History. New captured requests can make this entry appear aga
     <string name="repeater_move_down">Move request down</string>
     <string name="repeater_view_mode">View mode: %1$s</string>
 <string name="editor_add_position">Add position</string>
+    <string name="intruder_search">Search results</string>
     <string name="intruder_run_action">Run</string>
     <string name="storage_paused">Storage low. Capture is paused; Intruder and downloads are stopped. Free space to continue.</string>
     <string name="storage_check">Check again</string>

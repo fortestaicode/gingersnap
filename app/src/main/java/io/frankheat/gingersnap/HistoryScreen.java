@@ -9,7 +9,6 @@ import androidx.recyclerview.widget.*;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomsheet.*;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textview.MaterialTextView;
@@ -170,25 +169,10 @@ final class HistoryScreen {
         page.setPadding(inset, inset, inset, inset);
         LinearLayout searchRow = widgets.row();
         historySearchRow = searchRow;
-        MaterialCardView search = widgets.card();
-        search.setRadius(widgets.dp(24));
-        search.setStrokeWidth(0);
-        search.setCardBackgroundColor(
-                widgets.color(com.google.android.material.R.attr.colorSurfaceContainerHighest));
-        filter = new TextInputEditText(context);
-        filter.setId(R.id.history_filter);
-        filter.setSingleLine(true);
-        filter.setTextSize(16);
-        filter.setBackground(null);
-        filter.setPadding(widgets.dp(16), 0, widgets.dp(16), 0);
-        filter.setGravity(Gravity.CENTER_VERTICAL);
-        filter.setHint(R.string.ux_search_traffic);
+        ToolSearchBar search =
+                new ToolSearchBar(context, R.id.history_filter, R.string.ux_search_traffic);
+        filter = search.input;
         filter.setContentDescription(getString(R.string.ui_filter_by_url_method_or_status));
-        filter.setTextColor(widgets.color(com.google.android.material.R.attr.colorOnSurface));
-        filter.setHintTextColor(
-                widgets.color(com.google.android.material.R.attr.colorOnSurfaceVariant));
-        filter.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        filter.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         filter.setOnEditorActionListener(
                 (v, action, event) -> {
                     if (action == EditorInfo.IME_ACTION_SEARCH) {
@@ -197,8 +181,6 @@ final class HistoryScreen {
                     }
                     return false;
                 });
-        LinearLayout searchContents = widgets.row();
-        searchContents.addView(filter, new LinearLayout.LayoutParams(0, -1, 1));
         historySearchClear =
                 widgets.iconButton(
                         getString(R.string.ux_clear_search),
@@ -206,11 +188,10 @@ final class HistoryScreen {
                         () -> filter.setText(""));
         historySearchClear.setId(R.id.history_search_clear);
         historySearchClear.setVisibility(View.GONE);
-        searchContents.addView(
+        search.addView(
                 historySearchClear, new LinearLayout.LayoutParams(widgets.dp(48), widgets.dp(48)));
-        search.addView(searchContents, new FrameLayout.LayoutParams(-1, -1));
         widgets.watch(filter, this::render);
-        searchRow.addView(search, new LinearLayout.LayoutParams(0, widgets.dp(48), 1));
+        searchRow.addView(search, new LinearLayout.LayoutParams(0, -2, 1));
         MaterialButton filters =
                 widgets.iconButton(
                         getString(R.string.history_filters),
