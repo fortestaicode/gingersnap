@@ -557,6 +557,8 @@ final class BrowserHub {
         count = null;
         if (screen != Screen.HISTORY) {
             count = text("", 12);
+            count.setPadding(0, dp(8), 0, 0);
+            count.setVisibility(View.GONE);
             content.addView(count);
         }
         FrameLayout listBody = new FrameLayout(activity);
@@ -628,14 +630,19 @@ final class BrowserHub {
                 page -> {
                     if (request != queryGeneration) return;
                     adapter.submit(page.entries());
-                    if (count != null)
-                        count.setText(
-                                activity.getResources()
-                                        .getQuantityString(
-                                                R.plurals.browser_library_count,
-                                                page.total(),
-                                                page.entries().size(),
-                                                page.total()));
+                    boolean hasMore = page.entries().size() < page.total();
+                    more.setVisibility(hasMore ? View.VISIBLE : View.GONE);
+                    if (count != null) {
+                        count.setVisibility(hasMore ? View.VISIBLE : View.GONE);
+                        if (hasMore)
+                            count.setText(
+                                    activity.getResources()
+                                            .getQuantityString(
+                                                    R.plurals.browser_library_count,
+                                                    page.total(),
+                                                    page.entries().size(),
+                                                    page.total()));
+                    }
                     empty.setText(
                             s(
                                     !query.isEmpty()
@@ -644,8 +651,6 @@ final class BrowserHub {
                                                     ? R.string.browser_history_empty
                                                     : R.string.browser_bookmarks_empty));
                     empty.setVisibility(page.entries().isEmpty() ? View.VISIBLE : View.GONE);
-                    more.setVisibility(
-                            page.entries().size() < page.total() ? View.VISIBLE : View.GONE);
                 });
     }
 
@@ -708,40 +713,42 @@ final class BrowserHub {
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         AdaptiveLayout.readable(root, scroll);
-        content.addView(text(s(R.string.browser_settings_description), 14));
-        gap(content, 16);
-        MaterialButton engine =
-                setting(
-                        R.string.browser_search_engine,
-                        prefs.searchEngine().label,
-                        () -> {
-                            BrowserAddress.Engine[] values = BrowserAddress.Engine.values();
-                            String[] labels =
-                                    Arrays.stream(values).map(v -> v.label).toArray(String[]::new);
-                            new MaterialAlertDialogBuilder(activity)
-                                    .setTitle(R.string.browser_search_engine)
-                                    .setSingleChoiceItems(
-                                            labels,
-                                            prefs.searchEngine().ordinal(),
-                                            (d, which) -> {
-                                                prefs.setSearchEngine(values[which]);
-                                                d.dismiss();
-                                                show(Screen.SETTINGS);
-                                            })
-                                    .setNegativeButton(R.string.ui_cancel, null)
-                                    .show();
-                        });
-        engine.setId(R.id.browser_search_engine);
-        content.addView(engine);
-        MaterialButton agent =
-                setting(
-                        R.string.browser_user_agent,
-                        prefs.userAgent().isEmpty()
-                                ? s(R.string.browser_user_agent_default)
-                                : s(R.string.browser_user_agent_custom),
-                        this::editUserAgent);
-        agent.setId(R.id.browser_user_agent);
-        content.addView(agent);
+        ScreenWidgets widgets = new ScreenWidgets(activity);
+        content.addView(widgets.text(s(R.string.browser_settings_description), 14, false));
+        widgets.gap(content, 16);
+        LinearLayout browsing = widgets.settingsSection(content, R.string.browser_browsing);
+        widgets.settingRow(
+                browsing,
+                R.id.browser_search_engine,
+                R.string.browser_search_engine,
+                prefs.searchEngine().label,
+                () -> {
+                    BrowserAddress.Engine[] values = BrowserAddress.Engine.values();
+                    String[] labels =
+                            Arrays.stream(values).map(v -> v.label).toArray(String[]::new);
+                    new MaterialAlertDialogBuilder(activity)
+                            .setTitle(R.string.browser_search_engine)
+                            .setSingleChoiceItems(
+                                    labels,
+                                    prefs.searchEngine().ordinal(),
+                                    (d, which) -> {
+                                        prefs.setSearchEngine(values[which]);
+                                        d.dismiss();
+                                        show(Screen.SETTINGS);
+                                    })
+                            .setNegativeButton(R.string.ui_cancel, null)
+                            .show();
+                });
+        widgets.settingRow(
+                browsing,
+                R.id.browser_user_agent,
+                R.string.browser_user_agent,
+                prefs.userAgent().isEmpty()
+                        ? s(R.string.browser_user_agent_default)
+                        : s(R.string.browser_user_agent_custom),
+                this::editUserAgent);
+        widgets.gap(content, 16);
+        LinearLayout data = widgets.settingsSection(content, R.string.browser_browsing_data);
         com.google.android.material.materialswitch.MaterialSwitch historySwitch =
                 new com.google.android.material.materialswitch.MaterialSwitch(activity);
         historySwitch.setText(R.string.browser_save_history);
@@ -749,7 +756,7 @@ final class BrowserHub {
         historySwitch.setMinHeight(dp(56));
         historySwitch.setOnCheckedChangeListener(
                 (button, checked) -> prefs.setSaveHistory(checked));
-        content.addView(historySwitch);
+        data.addView(historySwitch);
         com.google.android.material.materialswitch.MaterialSwitch cacheSwitch =
                 new com.google.android.material.materialswitch.MaterialSwitch(activity);
         cacheSwitch.setId(R.id.browser_disable_cache);
@@ -761,14 +768,14 @@ final class BrowserHub {
                     prefs.setDisableCache(checked);
                     actions.cacheModeChanged();
                 });
-        content.addView(cacheSwitch);
-        content.addView(text(s(R.string.browser_disable_cache_description), 14));
-        divider(content);
-        MaterialButton data =
+        data.addView(cacheSwitch);
+        data.addView(widgets.text(s(R.string.browser_disable_cache_description), 14, false));
+        divider(data);
+        MaterialButton clear =
                 button(R.string.browser_clear_data, R.drawable.ic_delete, this::clearData);
-        data.setId(R.id.browser_data);
-        content.addView(data);
-        content.addView(text(s(R.string.browser_shared_data), 14));
+        clear.setId(R.id.browser_data);
+        data.addView(clear);
+        data.addView(widgets.text(s(R.string.browser_shared_data), 14, false));
     }
 
     private void editUserAgent() {
@@ -1172,26 +1179,6 @@ final class BrowserHub {
             this.date = date;
             this.remove = remove;
         }
-    }
-
-    private MaterialButton setting(int title, String value, Runnable action) {
-        MaterialButton button = button(title, 0, action);
-        button.setTextSize(16);
-        SpannableString label = new SpannableString(s(title) + "\n" + value);
-        int start = s(title).length() + 1;
-        label.setSpan(
-                new android.text.style.RelativeSizeSpan(.875f),
-                start,
-                label.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        label.setSpan(
-                new android.text.style.ForegroundColorSpan(
-                        color(com.google.android.material.R.attr.colorOnSurfaceVariant)),
-                start,
-                label.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        button.setText(label);
-        return button;
     }
 
     private MaterialButton button(int label, int icon, Runnable action) {

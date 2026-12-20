@@ -54,6 +54,7 @@ public final class SettingsView extends ScrollView {
         }
     }
 
+    private final ScreenWidgets widgets;
     private final AppSettings settings;
     private final Actions actions;
 
@@ -81,6 +82,7 @@ public final class SettingsView extends ScrollView {
 
     public SettingsView(Context context, AppSettings settings, Actions actions) {
         super(context);
+        widgets = new ScreenWidgets(context);
         this.settings = settings;
         this.actions = actions;
         setId(R.id.settings_screen);
@@ -623,7 +625,7 @@ public final class SettingsView extends ScrollView {
         heading.setNavigationOnClickListener(v -> backToCategory());
         content.addView(heading, new LinearLayout.LayoutParams(-1, dp(56)));
         gap(content, 16);
-        LinearLayout theme = section(content, R.string.settings_theme_mode);
+        LinearLayout theme = widgets.settingsSection(content, R.string.settings_theme_mode);
         MaterialButtonToggleGroup modes = new MaterialButtonToggleGroup(getContext());
         modes.setId(R.id.settings_theme_mode);
         modes.setSingleSelection(true);
@@ -666,19 +668,19 @@ public final class SettingsView extends ScrollView {
                     if (value != settings.themeMode()) actions.themeModeChanged(value);
                 });
         gap(content, 16);
-        LinearLayout families = section(content, R.string.settings_fonts);
-        fontRow(
+        LinearLayout families = widgets.settingsSection(content, R.string.settings_fonts);
+        widgets.settingRow(
                 families,
                 R.id.settings_ui_font,
                 R.string.settings_ui_font,
                 settings.uiFont().label,
                 () -> showFontFamily(true));
-        fontRow(
+        widgets.settingRow(
                 families,
                 R.id.settings_ui_font_size,
                 R.string.settings_ui_font_size,
                 getContext().getString(R.string.settings_font_percent, settings.uiFontPercent()),
-                true);
+                () -> showFontSize(true));
     }
 
     void showEditor() {
@@ -686,27 +688,27 @@ public final class SettingsView extends ScrollView {
     }
 
     private LinearLayout editorTextSettings(LinearLayout content) {
-        LinearLayout fonts = section(content, R.string.settings_editor_text);
-        fontRow(
+        LinearLayout fonts = widgets.settingsSection(content, R.string.settings_editor_text);
+        widgets.settingRow(
                 fonts,
                 R.id.settings_editor_font,
                 R.string.settings_editor_font,
                 settings.editorFont().label,
                 () -> showFontFamily(false));
-        fontRow(
+        widgets.settingRow(
                 fonts,
                 R.id.settings_editor_font_size,
                 R.string.settings_editor_font_size,
                 Integer.toString(settings.editorFontSize()),
-                false);
-        fontRow(
+                () -> showFontSize(false));
+        widgets.settingRow(
                 fonts,
                 R.id.settings_editor_weight,
                 R.string.settings_editor_weight,
                 getContext().getString(settings.editorWeight().label),
                 this::showEditorWeight);
         gap(content, 16);
-        LinearLayout syntax = section(content, R.string.settings_editor_display);
+        LinearLayout syntax = widgets.settingsSection(content, R.string.settings_editor_display);
         syntax.addView(text(R.string.settings_syntax_theme, 16, false));
         ChipGroup themes = new ChipGroup(getContext());
         themes.setSingleSelection(true);
@@ -766,29 +768,6 @@ public final class SettingsView extends ScrollView {
         TrafficHighlighter.attach(preview);
         syntax.addView(preview);
         return syntax;
-    }
-
-    private void fontRow(LinearLayout parent, int id, int title, String value, boolean ui) {
-        fontRow(parent, id, title, value, () -> showFontSize(ui));
-    }
-
-    private void fontRow(LinearLayout parent, int id, int title, String value, Runnable action) {
-        LinearLayout row = new LinearLayout(getContext());
-        row.setId(id);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(64));
-        row.setPadding(0, dp(8), 0, dp(8));
-        row.setBackground(ExpressiveUi.rowRipple(row));
-        MaterialTextView label = text(title, 16, false);
-        row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
-        MaterialTextView summary = text(value, 14, true);
-        summary.setPadding(dp(12), 0, 0, 0);
-        row.addView(summary);
-        row.setClickable(true);
-        row.setFocusable(true);
-        androidx.core.view.ViewCompat.setScreenReaderFocusable(row, true);
-        row.setOnClickListener(v -> action.run());
-        parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
     private void showFontFamily(boolean ui) {
@@ -1362,7 +1341,8 @@ public final class SettingsView extends ScrollView {
 
     private MaterialTextView entry(
             LinearLayout parent, int id, int title, String summary, int icon, Runnable action) {
-        MaterialCardView card = card();
+        MaterialCardView card = widgets.card();
+        card.setStrokeWidth(0);
         card.setCardBackgroundColor(
                 color(com.google.android.material.R.attr.colorSurfaceContainerHigh));
         card.setRadius(dp(4));
@@ -1405,29 +1385,6 @@ public final class SettingsView extends ScrollView {
         return caption;
     }
 
-    private MaterialCardView card() {
-        MaterialCardView card = new MaterialCardView(getContext());
-        card.setCardElevation(0);
-        card.setRadius(dp(28));
-        card.setStrokeWidth(0);
-        card.setStrokeColor(color(com.google.android.material.R.attr.colorOutlineVariant));
-        card.setCardBackgroundColor(
-                color(com.google.android.material.R.attr.colorSurfaceContainerLow));
-        return card;
-    }
-
-    private LinearLayout section(LinearLayout parent, int title) {
-        MaterialCardView card = card();
-        LinearLayout body = column(16);
-        MaterialTextView label = text(title, 18, true);
-        label.setTextAppearance(R.style.TextAppearance_Gingersnap_TitleMedium_Emphasized);
-        body.addView(label);
-        gap(body, 16);
-        card.addView(body);
-        parent.addView(card, new LinearLayout.LayoutParams(-1, -2));
-        return body;
-    }
-
     private LinearLayout column(int padding) {
         LinearLayout view = new LinearLayout(getContext());
         view.setOrientation(LinearLayout.VERTICAL);
@@ -1440,17 +1397,7 @@ public final class SettingsView extends ScrollView {
     }
 
     private MaterialTextView text(String value, int size, boolean bold) {
-        MaterialTextView view = new MaterialTextView(getContext());
-        view.setText(value);
-        view.setTextSize(size);
-        view.setLineSpacing(dp(3), 1);
-        view.setTextColor(
-                color(
-                        bold
-                                ? com.google.android.material.R.attr.colorOnSurface
-                                : com.google.android.material.R.attr.colorOnSurfaceVariant));
-        if (bold) view.setTypeface(view.getTypeface(), android.graphics.Typeface.BOLD);
-        return view;
+        return widgets.text(value, size, bold);
     }
 
     private void gap(LinearLayout parent, int height) {

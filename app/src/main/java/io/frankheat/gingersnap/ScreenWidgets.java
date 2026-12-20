@@ -91,6 +91,38 @@ final class ScreenWidgets {
         return card;
     }
 
+    LinearLayout settingsSection(LinearLayout parent, int title) {
+        MaterialCardView card = card();
+        card.setRadius(dp(28));
+        card.setStrokeWidth(0);
+        LinearLayout body = column(16);
+        MaterialTextView label = text(context.getString(title), 18, true);
+        label.setTextAppearance(R.style.TextAppearance_Gingersnap_TitleMedium_Emphasized);
+        body.addView(label);
+        gap(body, 16);
+        card.addView(body, new FrameLayout.LayoutParams(-1, -2));
+        parent.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        return body;
+    }
+
+    void settingRow(LinearLayout parent, int id, int title, String value, Runnable action) {
+        LinearLayout row = row();
+        row.setId(id);
+        row.setMinimumHeight(dp(64));
+        row.setPadding(0, dp(8), 0, dp(8));
+        row.setBackground(ExpressiveUi.rowRipple(row));
+        MaterialTextView label = text(context.getString(title), 16, false);
+        row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+        MaterialTextView summary = text(value, 14, true);
+        summary.setPadding(dp(12), 0, 0, 0);
+        row.addView(summary);
+        row.setClickable(true);
+        row.setFocusable(true);
+        androidx.core.view.ViewCompat.setScreenReaderFocusable(row, true);
+        row.setOnClickListener(v -> action.run());
+        parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
+    }
+
     ScrollView scroll(View child) {
         ScrollView view = new ScrollView(context);
         view.setFillViewport(false);

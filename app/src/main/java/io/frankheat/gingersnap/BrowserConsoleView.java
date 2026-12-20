@@ -55,9 +55,23 @@ final class BrowserConsoleView extends LinearLayout {
         prefs = new BrowserPreferences(context);
         setOrientation(VERTICAL);
         setId(R.id.console_screen);
+        contextPicker =
+                new BrowserFrameSelector(
+                        context,
+                        page == null ? null : page.frames,
+                        () -> page == null ? null : page.selectedFrame(),
+                        () -> page == null ? "" : page.frames.mainUrl(),
+                        frame -> {
+                            hideSuggestions();
+                            page.selectFrame(frame);
+                            render();
+                            scheduleCompletion();
+                        });
+        contextPicker.setPadding(dp(16), dp(16), dp(16), 0);
+        addView(contextPicker, new LayoutParams(-1, -2));
         LinearLayout searchRow = new LinearLayout(context);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
-        searchRow.setPadding(dp(12), dp(4), dp(12), dp(4));
+        searchRow.setPadding(dp(16), dp(12), dp(16), dp(4));
         ToolSearchBar searchBox =
                 new ToolSearchBar(context, R.id.console_search, R.string.console_search);
         search = searchBox.input;
@@ -71,19 +85,6 @@ final class BrowserConsoleView extends LinearLayout {
         menu.setOnClickListener(v -> options(menu));
         searchRow.addView(menu, new LayoutParams(dp(48), dp(48)));
         addView(searchRow);
-        contextPicker =
-                new BrowserFrameSelector(
-                        context,
-                        page == null ? null : page.frames,
-                        () -> page == null ? null : page.selectedFrame(),
-                        () -> page == null ? "" : page.frames.mainUrl(),
-                        frame -> {
-                            hideSuggestions();
-                            page.selectFrame(frame);
-                            render();
-                            scheduleCompletion();
-                        });
-        addView(contextPicker, new LayoutParams(-1, -2));
         status = text(12, false);
         status.setId(R.id.console_status);
         status.setSingleLine(true);

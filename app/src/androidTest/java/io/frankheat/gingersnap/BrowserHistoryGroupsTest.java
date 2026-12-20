@@ -203,6 +203,31 @@ public class BrowserHistoryGroupsTest {
     }
 
     @Test
+    public void bookmarkCountOnlyAppearsWhileMoreResultsAreAvailable() throws Exception {
+        var db = library.getWritableDatabase();
+        for (int i = 0; i < 101; i++)
+            db.execSQL(
+                    "INSERT INTO bookmarks(url,title,time) VALUES(?,?,?)",
+                    new Object[] {"https://fixture.example/" + i, "Bookmark " + i, i});
+        showHistory();
+        scenario.onActivity(a -> hub.show(BrowserHub.Screen.BOOKMARKS));
+        await(() -> read(() -> list().getAdapter().getItemCount() == 100));
+        scenario.onActivity(
+                a -> {
+                    TextView count = (TextView) field("count");
+                    assertTrue(count.isShown());
+                    assertEquals(
+                            a.getResources()
+                                    .getQuantityString(
+                                            R.plurals.browser_library_count, 101, 100, 101),
+                            count.getText().toString());
+                    ((View) field("more")).performClick();
+                });
+        await(() -> read(() -> list().getAdapter().getItemCount() == 101));
+        scenario.onActivity(a -> assertFalse(((View) field("count")).isShown()));
+    }
+
+    @Test
     public void daysStayGroupedAcrossPagingSearchDeletionAndBookmarks() throws Exception {
         var db = library.getWritableDatabase();
         for (int i = 0; i < 101; i++)

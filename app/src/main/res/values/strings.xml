@@ -154,7 +154,9 @@
     <string name="browser_edit_bookmark">Edit bookmark</string>
     <string name="browser_save">Save</string>
     <string name="browser_bookmark_saved">Bookmark saved</string>
-    <string name="browser_settings_description">Customize browsing and manage your browser data. These settings apply to all tabs and projects.</string>
+    <string name="browser_browsing">Browsing</string>
+    <string name="browser_browsing_data">Browsing data</string>
+    <string name="browser_settings_description">These settings apply to all tabs and projects.</string>
     <string name="browser_search_engine">Search engine</string>
     <string name="browser_user_agent">User agent</string>
     <string name="browser_user_agent_default">System default</string>
