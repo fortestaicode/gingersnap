@@ -123,7 +123,7 @@ final class BrowserConsoleView extends LinearLayout {
         suggestionsParams.setMargins(dp(12), 0, dp(12), dp(4));
         addView(suggestionBox, suggestionsParams);
         LinearLayout entry = new LinearLayout(context);
-        entry.setGravity(Gravity.BOTTOM);
+        entry.setGravity(Gravity.CENTER_VERTICAL);
         entry.setPadding(dp(12), dp(8), dp(12), dp(12));
         MaterialCardView editor = card();
         editor.setRadius(dp(16));
@@ -152,7 +152,9 @@ final class BrowserConsoleView extends LinearLayout {
         entry.addView(editor, new LayoutParams(0, -2, 1));
         run = icon(R.drawable.ic_play, R.string.console_run, this::execute);
         run.setId(R.id.console_run);
-        entry.addView(run, new LayoutParams(dp(48), dp(48)));
+        LayoutParams runParams = new LayoutParams(dp(48), dp(48));
+        runParams.setMarginStart(dp(8));
+        entry.addView(run, runParams);
         addView(entry);
         search.addTextChangedListener(
                 watch(

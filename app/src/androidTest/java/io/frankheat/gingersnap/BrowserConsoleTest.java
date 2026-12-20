@@ -388,7 +388,9 @@ public class BrowserConsoleTest {
                     assertTrue(
                             dialog(a).findViewById(R.id.console_messages).getHeight()
                                     > 60 * a.getResources().getDisplayMetrics().density);
-                    assertTrue(dialog(a).findViewById(R.id.console_run).isShown());
+                    android.graphics.Rect run = new android.graphics.Rect();
+                    assertTrue(dialog(a).findViewById(R.id.console_run).getGlobalVisibleRect(run));
+                    assertEquals(visible.exactCenterY(), run.exactCenterY(), 1f);
                 });
         screenshot("browser-console-keyboard.png");
     }

@@ -176,6 +176,7 @@ final class ProjectsView extends ScrollView {
         create.setText(R.string.projects_create);
         create.setAllCaps(false);
         create.setIconResource(R.drawable.ic_add);
+        create.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
         create.setMinHeight(dp(48));
         create.setEnabled(!busy);
         create.setOnClickListener(v -> actions.create());
