@@ -163,6 +163,45 @@ public class BrowserHistoryGroupsTest {
         assertFalse(notified.get());
     }
 
+    private View visit(int position) {
+        return list().findViewHolderForAdapterPosition(position).itemView;
+    }
+
+    @Test
+    public void longPressSelectsVisitsAndBackCancelsBeforeRemovingOnlyChosenRows()
+            throws Exception {
+        for (int i = 0; i < 3; i++)
+            library.visit("https://fixture.example/" + i, "Page " + i).get(5, TimeUnit.SECONDS);
+        showHistory();
+        await(() -> read(() -> list().findViewHolderForAdapterPosition(3) != null));
+        scenario.onActivity(
+                a -> {
+                    assertTrue(visit(1).performLongClick());
+                    visit(2).performClick();
+                });
+        await(() -> read(() -> visit(1).isSelected() && visit(2).isSelected()));
+        scenario.onActivity(
+                a -> {
+                    assertFalse(visit(3).isSelected());
+                    visit(2).performClick();
+                });
+        await(() -> read(() -> visit(1).isSelected() && !visit(2).isSelected()));
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        await(() -> read(() -> dialog().isShowing() && !visit(1).isSelected()));
+        scenario.onActivity(
+                a -> {
+                    assertTrue(visit(1).performLongClick());
+                    visit(3).performClick();
+                    dialog().findViewById(R.id.browser_history_clear).performClick();
+                });
+        RepeaterUi.click(context.getString(R.string.browser_remove));
+        await(() -> read(() -> list().getAdapter().getItemCount() == 2));
+        var page = library.page(BrowserLibrary.Kind.HISTORY, "", 10).get(5, TimeUnit.SECONDS);
+        assertEquals(1, page.total());
+        assertEquals("Page 1", page.entries().get(0).title());
+        assertFalse(clearStarted);
+    }
+
     @Test
     public void daysStayGroupedAcrossPagingSearchDeletionAndBookmarks() throws Exception {
         var db = library.getWritableDatabase();

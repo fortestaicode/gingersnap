@@ -311,6 +311,25 @@ public final class BrowserLibrary extends SQLiteOpenHelper {
                 });
     }
 
+    CompletableFuture<Void> deleteVisits(Set<Long> selected) {
+        var ids = Set.copyOf(selected);
+        return submit(
+                () -> {
+                    SQLiteDatabase db = getWritableDatabase();
+                    db.beginTransaction();
+                    try (var delete = db.compileStatement("DELETE FROM visits WHERE id=?")) {
+                        for (long id : ids) {
+                            delete.bindLong(1, id);
+                            delete.executeUpdateDelete();
+                        }
+                        db.setTransactionSuccessful();
+                    } finally {
+                        db.endTransaction();
+                    }
+                    return null;
+                });
+    }
+
     public CompletableFuture<Void> clearHistory() {
         return submit(
                 () -> {

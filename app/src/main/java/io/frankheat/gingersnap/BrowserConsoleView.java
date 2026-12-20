@@ -755,10 +755,14 @@ final class BrowserConsoleView extends LinearLayout {
         public void onBindViewHolder(@NonNull SuggestionHolder holder, int position) {
             var candidate = getItem(position);
             holder.text.setText(candidate.name() + (candidate.method() ? "(…)" : ""));
-            holder.text.setBackgroundColor(
-                    position == chosen
-                            ? color(com.google.android.material.R.attr.colorSecondaryContainer)
-                            : android.graphics.Color.TRANSPARENT);
+            holder.text.setBackground(
+                    ExpressiveUi.rowRipple(
+                            holder.text,
+                            position == chosen
+                                    ? color(
+                                            com.google.android.material.R.attr
+                                                    .colorSecondaryContainer)
+                                    : android.graphics.Color.TRANSPARENT));
             holder.text.setContentDescription(
                     candidate.name()
                             + " · "

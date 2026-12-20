@@ -332,7 +332,9 @@ public class BrowserStorageTest {
                 a -> {
                     var d = hubDialog(a);
                     var list = (RecyclerView) d.findViewById(R.id.browser_storage_list);
-                    list.getChildAt(0).performClick();
+                    View row = list.getChildAt(0);
+                    assertRoundedPress(row);
+                    row.performClick();
                     var edit = editor(a);
                     ((EditText) edit.findViewById(R.id.browser_storage_value))
                             .setText("edited value");
@@ -414,6 +416,16 @@ public class BrowserStorageTest {
                                         .toString()));
         screenshot("browser-storage-cookies.png");
         scenario.onActivity(a -> hub(a).dismiss());
+    }
+
+    private static void assertRoundedPress(View row) {
+        // Check the mask independently of the device's ripple animation timing.
+        var ripple = (android.graphics.drawable.RippleDrawable) row.getBackground();
+        var mask = ripple.findDrawableByLayerId(android.R.id.mask);
+        assertNotNull(mask);
+        var outline = new android.graphics.Outline();
+        mask.getOutline(outline);
+        assertEquals(12 * row.getResources().getDisplayMetrics().density, outline.getRadius(), .5f);
     }
 
     private static void assertNoProgressBar(View view) {

@@ -2,6 +2,9 @@ package io.frankheat.gingersnap;
 
 import android.animation.ValueAnimator;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 
 import androidx.dynamicanimation.animation.DynamicAnimation;
@@ -12,6 +15,28 @@ import com.google.android.material.motion.MotionUtils;
 /** Shared Expressive foundations for surfaces outside the native Material components. */
 final class ExpressiveUi {
     private ExpressiveUi() {}
+
+    static GradientDrawable rowSurface(View view, int color) {
+        var shape = new GradientDrawable();
+        shape.setCornerRadius(12 * view.getResources().getDisplayMetrics().density);
+        shape.setColor(color);
+        return shape;
+    }
+
+    static RippleDrawable rowRipple(View view) {
+        return rowRipple(view, Color.TRANSPARENT);
+    }
+
+    static RippleDrawable rowRipple(View view, int color) {
+        var highlight =
+                ColorStateList.valueOf(
+                        MaterialColors.getColor(
+                                view, androidx.appcompat.R.attr.colorControlHighlight));
+        // Transparent rows need an opaque mask to bound the ripple without adding a fill.
+        if (color == Color.TRANSPARENT)
+            return new RippleDrawable(highlight, null, rowSurface(view, Color.WHITE));
+        return new RippleDrawable(highlight, rowSurface(view, color), null);
+    }
 
     // Theme tokens carry the official Expressive stiffness and damping values.
     // Keep one pair per surface so rapid navigation cancels, rather than stacks, motion.

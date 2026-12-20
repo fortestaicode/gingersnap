@@ -146,6 +146,8 @@ final class BrowserFrameSelector extends LinearLayout {
         list = new ListView(getContext());
         list.setId(R.id.browser_frame_list);
         list.setDivider(null);
+        list.setSelector(ExpressiveUi.rowRipple(list));
+        list.setDrawSelectorOnTop(true);
         adapter = new Choices();
         list.setAdapter(adapter);
         int height = Math.min(dp(480), getResources().getDisplayMetrics().heightPixels / 2);
@@ -366,11 +368,15 @@ final class BrowserFrameSelector extends LinearLayout {
             LinearLayout lines = (LinearLayout) row.getChildAt(1);
             ((TextView) lines.getChildAt(0)).setText(choice.name());
             ((TextView) lines.getChildAt(1)).setText(choice.detail());
-            row.setBackgroundColor(
+            row.setBackground(
                     checked
-                            ? MaterialColors.getColor(
-                                    row, com.google.android.material.R.attr.colorPrimaryContainer)
-                            : android.graphics.Color.TRANSPARENT);
+                            ? ExpressiveUi.rowSurface(
+                                    row,
+                                    MaterialColors.getColor(
+                                            row,
+                                            com.google.android.material.R.attr
+                                                    .colorPrimaryContainer))
+                            : null);
             row.setTag(
                     choice.frame() == null
                             ? "frame-choice:main"

@@ -219,10 +219,7 @@ final class BrowserSuggestions extends LinearLayout {
                 holder.refine.setContentDescription(
                         activity.getString(R.string.browser_refine_suggestion, item.title));
                 holder.refine.setOnClickListener(v -> refine.accept(item.value));
-                android.util.TypedValue ripple = new android.util.TypedValue();
-                activity.getTheme()
-                        .resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
-                holder.line.setBackgroundResource(ripple.resourceId);
+                holder.line.setBackground(ExpressiveUi.rowRipple(holder.line));
             } else {
                 holder.line.setOnClickListener(null);
                 holder.line.setClickable(false);

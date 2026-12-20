@@ -602,7 +602,7 @@ final class BrowserStorageView extends LinearLayout {
             LinearLayout row = (LinearLayout) itemView;
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(4), dp(14), 0, dp(14));
-            row.setBackgroundResource(android.R.drawable.list_selector_background);
+            row.setBackground(ExpressiveUi.rowRipple(row));
             row.setClickable(true);
             row.setFocusable(true);
             row.setLayoutParams(new RecyclerView.LayoutParams(-1, -2));

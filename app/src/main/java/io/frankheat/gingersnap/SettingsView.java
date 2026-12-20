@@ -778,11 +778,7 @@ public final class SettingsView extends ScrollView {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(64));
         row.setPadding(0, dp(8), 0, dp(8));
-        android.util.TypedValue background = new android.util.TypedValue();
-        getContext()
-                .getTheme()
-                .resolveAttribute(android.R.attr.selectableItemBackground, background, true);
-        row.setBackgroundResource(background.resourceId);
+        row.setBackground(ExpressiveUi.rowRipple(row));
         MaterialTextView label = text(title, 16, false);
         row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
         MaterialTextView summary = text(value, 14, true);

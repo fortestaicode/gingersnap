@@ -168,6 +168,8 @@
     <string name="browser_shared_data">Browsing history, bookmarks, cookies, and cache are shared across projects. HTTP history remains saved in each project.</string>
     <string name="browser_data_cleared">Selected browsing data deleted</string>
     <string name="browser_library_error">Could not update the browser library. Please try again.</string>
+    <string name="browser_remove_selected">Remove selected visits</string>
+    <string name="browser_remove_selected_confirm">Remove the selected visits from browsing history?</string>
     <string name="browser_remove">Remove</string>
     <plurals name="browser_library_count">
         <item quantity="one">%1$d of %2$d page</item>

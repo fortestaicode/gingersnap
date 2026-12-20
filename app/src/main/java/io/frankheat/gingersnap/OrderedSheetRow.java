@@ -1,9 +1,6 @@
 package io.frankheat.gingersnap;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -64,21 +61,15 @@ final class OrderedSheetRow extends LinearLayout {
         subtitle.setText(detail);
         subtitle.setVisibility(detail == null ? GONE : VISIBLE);
         radio.setChecked(selected);
-        var background = new GradientDrawable();
-        background.setCornerRadius(dp(12));
-        background.setColor(
-                MaterialColors.getColor(
-                        this,
-                        selected
-                                ? com.google.android.material.R.attr.colorPrimaryContainer
-                                : com.google.android.material.R.attr.colorSurfaceContainerLow));
         setBackground(
-                new RippleDrawable(
-                        ColorStateList.valueOf(
-                                MaterialColors.getColor(
-                                        this, androidx.appcompat.R.attr.colorControlHighlight)),
-                        background,
-                        null));
+                ExpressiveUi.rowRipple(
+                        this,
+                        MaterialColors.getColor(
+                                this,
+                                selected
+                                        ? com.google.android.material.R.attr.colorPrimaryContainer
+                                        : com.google.android.material.R.attr
+                                                .colorSurfaceContainerLow)));
     }
 
     private MaterialButton icon(int resource) {
