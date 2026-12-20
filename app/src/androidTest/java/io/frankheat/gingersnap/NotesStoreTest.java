@@ -86,7 +86,7 @@ public class NotesStoreTest {
         notes = new NotesStore(history);
         assertTrue(history.exists(project.id()));
         assertEquals("", notes.open(project.id(), null).body());
-        assertEquals(18, history.getReadableDatabase().getVersion());
+        assertEquals(19, history.getReadableDatabase().getVersion());
     }
 
     @Test

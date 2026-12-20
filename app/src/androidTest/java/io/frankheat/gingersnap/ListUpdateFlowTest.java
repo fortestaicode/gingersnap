@@ -120,7 +120,12 @@ public class ListUpdateFlowTest {
                         var first = model.entries().get(0);
                         var sheet =
                                 new RepeaterSessionsSheet(
-                                        a, () -> model, id -> {}, (id, v) -> {}, model::move);
+                                        a,
+                                        () -> model,
+                                        () -> {},
+                                        id -> {},
+                                        (id, v) -> {},
+                                        model::move);
                         try {
                             sheet.show();
                             RecyclerView list = sheet.findViewById(R.id.repeater_sessions_list);

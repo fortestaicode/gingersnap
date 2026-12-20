@@ -590,6 +590,11 @@ Requests remain in History. New captured requests can make this entry appear aga
     <string name="notes_title_description">Note: %1$s</string>
     <string name="notes_reorder">Reorder note: %1$s</string>
     <string name="notes_options">Note options: %1$s</string>
+    <string name="intruder_sessions">Intruder sessions</string>
+    <string name="intruder_reorder">Drag to reorder session</string>
+    <string name="intruder_move_up">Move session up</string>
+    <string name="intruder_move_down">Move session down</string>
+    <string name="intruder_session_actions">Session options for %1$s</string>
     <string name="intruder_new_session">New session</string>
     <string name="intruder_run_name">Run %1$d · %2$s</string>
     <string name="intruder_run_status">%1$s · %2$d / %3$d · %4$s</string>

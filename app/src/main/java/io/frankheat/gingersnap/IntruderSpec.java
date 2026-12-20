@@ -157,6 +157,21 @@ record IntruderSpec(
                 false);
     }
 
+    static String preview(String url, String template) {
+        // The destination owns the host, but edits to the request line determine the path.
+        int end = template.indexOf('\n');
+        String line = end < 0 ? template : template.substring(0, end);
+        try {
+            var request = HttpCodec.edit(url, IntruderPlan.strip(line.trim()) + "\n\n");
+            return request.method()
+                    + " "
+                    + HttpCodec.host(request.uri())
+                    + request.uri().getRawPath();
+        } catch (java.io.IOException incomplete) {
+            return null;
+        }
+    }
+
     IntruderSpec draft(String url, String text) {
         return new IntruderSpec(
                 url,

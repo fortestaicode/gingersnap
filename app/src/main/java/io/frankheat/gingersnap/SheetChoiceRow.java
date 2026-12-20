@@ -1,6 +1,7 @@
 package io.frankheat.gingersnap;
 
 import android.content.Context;
+import com.google.android.material.button.MaterialButton;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -60,6 +61,23 @@ class SheetChoiceRow extends LinearLayout {
                                         ? com.google.android.material.R.attr.colorPrimaryContainer
                                         : com.google.android.material.R.attr
                                                 .colorSurfaceContainerLow)));
+    }
+
+    final MaterialButton addIcon(int resource) {
+        var button =
+                new MaterialButton(
+                        new androidx.appcompat.view.ContextThemeWrapper(
+                                getContext(), R.style.ThemeOverlay_Gingersnap_TextButton));
+        button.setIconResource(resource);
+        button.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        button.setIconPadding(0);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setPadding(dp(12), 0, dp(12), 0);
+        button.setInsetTop(0);
+        button.setInsetBottom(0);
+        addView(button, new LayoutParams(dp(48), dp(48)));
+        return button;
     }
 
     final int dp(int value) {

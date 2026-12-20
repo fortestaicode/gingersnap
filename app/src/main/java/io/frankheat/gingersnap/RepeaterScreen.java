@@ -288,6 +288,9 @@ final class RepeaterScreen {
                 new RepeaterSessionsSheet(
                         context,
                         () -> repeaterTabs,
+                        () -> {
+                            if (active() && repeaterTabs == bound) newRepeaterTab(null);
+                        },
                         id -> {
                             if (active() && repeaterTabs == bound) selectRepeaterTab(id);
                         },

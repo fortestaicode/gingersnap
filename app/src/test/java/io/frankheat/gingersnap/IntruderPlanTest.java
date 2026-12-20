@@ -10,6 +10,16 @@ import static io.frankheat.gingersnap.IntruderSpec.*;
 import static io.frankheat.gingersnap.HttpCodec.*;
 
 public class IntruderPlanTest {
+    @Test
+    public void sessionPreviewUsesTheEditedPathAndOmitsQueryAndBody() {
+        assertEquals(
+                "POST api.example:8443/users/42",
+                IntruderSpec.preview(
+                        "https://api.example:8443/old",
+                        "POST /users/§42§?token=hidden HTTP/1.1\r\nHost: elsewhere\r\n\r\nprivate"));
+        assertNull(IntruderSpec.preview("https://api.example/", "GET "));
+    }
+
     private Payload list(String text) {
         var p = Payload.defaults();
         return new Payload(

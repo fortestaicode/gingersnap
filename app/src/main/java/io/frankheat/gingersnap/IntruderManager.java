@@ -107,7 +107,11 @@ final class IntruderManager {
     }
 
     CompletableFuture<IntruderStore.Workspace> workspace(String owner) {
-        return read(() -> store.workspace(owner));
+        return session.intruderJob(() -> store.workspace(owner));
+    }
+
+    CompletableFuture<String> preview(IntruderStore.Tab tab) {
+        return read(() -> store.preview(tab));
     }
 
     CompletableFuture<IntruderSpec> draft(String owner, String tab) {
@@ -154,12 +158,22 @@ final class IntruderManager {
                 });
     }
 
-    CompletableFuture<Void> delete(String owner, String tab) {
-        for (Job job : jobs.values())
-            if (job.run.project().equals(owner) && job.run.tab().equals(tab)) job.engine.stop();
+    CompletableFuture<Void> reorder(String owner, List<IntruderStore.Tab> tabs) {
         return session.intruderJob(
                 () -> {
-                    store.deleteTab(owner, tab);
+                    StorageGuard.requireWritable();
+                    store.reorder(owner, tabs);
+                    return null;
+                });
+    }
+
+    CompletableFuture<Void> delete(String owner, Set<String> tabs, String fallback) {
+        return session.intruderJob(
+                () -> {
+                    for (Job job : jobs.values())
+                        if (job.run.project().equals(owner) && tabs.contains(job.run.tab()))
+                            job.engine.stop();
+                    store.deleteTabs(owner, tabs, fallback);
                     changed();
                     return null;
                 });

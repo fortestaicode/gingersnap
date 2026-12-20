@@ -240,7 +240,13 @@ public class RepeaterFloatingFlowTest {
                 });
         RepeaterUi.openSessions(scenario);
         screenshot("repeater-request-picker.png");
-        RepeaterUi.closeSessions(scenario);
+        RepeaterUi.options(scenario, R.id.repeater_tab_new);
+        scenario.onActivity(
+                a -> {
+                    var tabs = Session.get(a).repeaterTabs();
+                    assertEquals(3, tabs.entries().size());
+                    assertSame(tabs.entries().get(2), tabs.selected());
+                });
     }
 
     @Test

@@ -64,7 +64,7 @@ final class IntruderStore {
         db.execSQL(
                 "CREATE TABLE intruder_state(project_id TEXT PRIMARY KEY,selected TEXT NOT NULL DEFAULT '',next_number INTEGER NOT NULL DEFAULT 1)");
         db.execSQL(
-                "CREATE TABLE intruder_tabs(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,number INTEGER NOT NULL,name TEXT NOT NULL)");
+                "CREATE TABLE intruder_tabs(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,number INTEGER NOT NULL,name TEXT NOT NULL,position INTEGER)");
         db.execSQL("CREATE INDEX intruder_tabs_project ON intruder_tabs(project_id,number)");
         db.execSQL(
                 "CREATE TABLE intruder_runs(id TEXT PRIMARY KEY,tab_id TEXT NOT NULL,project_id TEXT NOT NULL,created INTEGER NOT NULL,state TEXT NOT NULL,total INTEGER NOT NULL,completed INTEGER NOT NULL DEFAULT 0,errors INTEGER NOT NULL DEFAULT 0,columns TEXT NOT NULL DEFAULT '[]')");
@@ -168,12 +168,40 @@ final class IntruderStore {
             }
     }
 
+    static void migrateOrder(SQLiteDatabase db) {
+        try (Cursor columns = db.rawQuery("PRAGMA table_info(intruder_tabs)", null)) {
+            while (columns.moveToNext()) if ("position".equals(columns.getString(1))) return;
+        }
+        db.execSQL("ALTER TABLE intruder_tabs ADD COLUMN position INTEGER");
+    }
+
+    // Until the first move, creation numbers already give the correct order. New sessions
+    // always have a larger number than any saved position.
+    void reorder(String project, List<Tab> tabs) {
+        SQLiteDatabase db = db();
+        db.beginTransaction();
+        try (var update =
+                db.compileStatement(
+                        "UPDATE intruder_tabs SET position=? WHERE project_id=? AND id=?")) {
+            update.bindString(2, project);
+            for (int i = 0; i < tabs.size(); i++) {
+                update.bindLong(1, i + 1);
+                update.bindString(3, tabs.get(i).id());
+                if (update.executeUpdateDelete() != 1)
+                    throw new IllegalStateException("Intruder session no longer exists");
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     Workspace workspace(String project) {
         List<Tab> tabs = new ArrayList<>();
         String selected = "";
         try (Cursor c =
                 db().rawQuery(
-                                "SELECT id,project_id,number,name FROM intruder_tabs WHERE project_id=? ORDER BY number",
+                                "SELECT id,project_id,number,name FROM intruder_tabs WHERE project_id=? ORDER BY COALESCE(position,number)",
                                 new String[] {project})) {
             while (c.moveToNext())
                 tabs.add(new Tab(c.getString(0), c.getString(1), c.getLong(2), c.getString(3)));
@@ -209,7 +237,7 @@ final class IntruderStore {
                 number = c.getLong(0);
             }
             db.execSQL(
-                    "INSERT INTO intruder_tabs VALUES(?,?,?,'')",
+                    "INSERT INTO intruder_tabs(id,project_id,number,name) VALUES(?,?,?,'')",
                     new Object[] {id, project, number});
             db.execSQL(
                     "UPDATE intruder_state SET next_number=?,selected=? WHERE project_id=?",
@@ -230,6 +258,28 @@ final class IntruderStore {
     IntruderSpec draft(String project, String tab) throws Exception {
         if (!tabExists(project, tab)) throw new IOException("Intruder session no longer exists");
         return IntruderCodec.decode(read(project, "draft-" + tab), directory(project));
+    }
+
+    // Read just the draft fields needed by the picker, without decoding payloads or original
+    // bodies.
+    synchronized String preview(Tab tab) throws IOException {
+        var draft = new AtomicFile(file(tab.project(), "draft-" + tab.id()));
+        try (var json =
+                new android.util.JsonReader(
+                        new InputStreamReader(
+                                draft.openRead(), java.nio.charset.StandardCharsets.UTF_8))) {
+            String url = null, template = null;
+            json.beginObject();
+            while (json.hasNext()) {
+                switch (json.nextName()) {
+                    case "url" -> url = json.nextString();
+                    case "template" -> template = json.nextString();
+                    default -> json.skipValue();
+                }
+                if (url != null && template != null) return IntruderSpec.preview(url, template);
+            }
+            return null;
+        }
     }
 
     void save(String project, String tab, IntruderSpec spec) throws Exception {
@@ -531,28 +581,37 @@ final class IntruderStore {
     }
 
     void deleteTab(String project, String tab) throws IOException {
+        deleteTabs(project, Set.of(tab), null);
+    }
+
+    void deleteTabs(String project, Set<String> tabs, String fallback) throws IOException {
         List<String> runs = new ArrayList<>();
-        try (Cursor c =
-                db().rawQuery(
-                                "SELECT id FROM intruder_runs WHERE project_id=? AND tab_id=?",
-                                new String[] {project, tab})) {
-            while (c.moveToNext()) runs.add(c.getString(0));
-        }
         SQLiteDatabase db = db();
         db.beginTransaction();
         try {
-            db.delete(
-                    "intruder_results",
-                    "project_id=? AND run_id IN (SELECT id FROM intruder_runs WHERE tab_id=?)",
-                    new String[] {project, tab});
-            db.delete("intruder_runs", "project_id=? AND tab_id=?", new String[] {project, tab});
-            db.delete("intruder_tabs", "project_id=? AND id=?", new String[] {project, tab});
+            for (String tab : tabs) {
+                String[] args = {project, tab};
+                try (Cursor c =
+                        db.rawQuery(
+                                "SELECT id FROM intruder_runs WHERE project_id=? AND tab_id=?",
+                                args)) {
+                    while (c.moveToNext()) runs.add(c.getString(0));
+                }
+                db.delete(
+                        "intruder_results",
+                        "project_id=? AND run_id IN (SELECT id FROM intruder_runs WHERE tab_id=?)",
+                        args);
+                db.delete("intruder_runs", "project_id=? AND tab_id=?", args);
+                if (db.delete("intruder_tabs", "project_id=? AND id=?", args) != 1)
+                    throw new IOException("Intruder session no longer exists");
+            }
+            if (fallback != null) select(project, fallback);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
         for (String run : runs) new AtomicFile(file(project, "run-" + run)).delete();
-        new AtomicFile(file(project, "draft-" + tab)).delete();
+        for (String tab : tabs) new AtomicFile(file(project, "draft-" + tab)).delete();
         cleanupRequestBodies(project);
         history.cleanupBodies();
     }

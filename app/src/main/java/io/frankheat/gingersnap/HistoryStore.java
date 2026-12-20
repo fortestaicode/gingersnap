@@ -18,7 +18,7 @@ final class HistoryStore extends SQLiteOpenHelper {
     }
 
     HistoryStore(Context context, String name) {
-        super(context, name, null, 18);
+        super(context, name, null, 19);
         bodies = new File(context.getNoBackupFilesDir(), name + "-bodies");
         if (!bodies.isDirectory() && !bodies.mkdirs())
             throw new IllegalStateException("Body storage is unavailable");
@@ -128,6 +128,7 @@ final class HistoryStore extends SQLiteOpenHelper {
         if (oldVersion < 16) createChangePresentation(db);
         if (oldVersion < 17) NotesStore.create(db);
         else if (oldVersion < 18) NotesStore.migrateOrder(db);
+        if (oldVersion >= 8 && oldVersion < 19) IntruderStore.migrateOrder(db);
     }
 
     private void createChangePresentation(SQLiteDatabase db) {

@@ -432,6 +432,8 @@ public class IntruderFlowTest {
             try (var db = context.openOrCreateDatabase(database, 0, null)) {
                 for (String table :
                         List.of(
+                                "notes_current",
+                                "notes",
                                 "intruder_results",
                                 "intruder_runs",
                                 "intruder_tabs",
@@ -545,6 +547,22 @@ public class IntruderFlowTest {
                                 raw.getText().toString().replace("/second", "/second?kept=yes"));
                     });
             RepeaterUi.options(scenario, R.id.intruder_session_options);
+            var automation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+            String prefix = "GET " + URI.create(server.url()).getAuthority();
+            await(
+                    () -> {
+                        var root = automation.getRootInActiveWindow();
+                        return root != null
+                                && !root.findAccessibilityNodeInfosByText(prefix + "/first")
+                                        .isEmpty()
+                                && !root.findAccessibilityNodeInfosByText(prefix + "/second")
+                                        .isEmpty();
+                    });
+            assertTrue(
+                    automation
+                            .getRootInActiveWindow()
+                            .findAccessibilityNodeInfosByText("kept=yes")
+                            .isEmpty());
             screenshot("intruder-qa-sessions.png");
             RepeaterUi.click(first.label());
             await(
@@ -581,6 +599,41 @@ public class IntruderFlowTest {
                             .get()
                             .template()
                             .contains("/second?kept=yes"));
+
+            RepeaterUi.options(scenario, R.id.intruder_session_options);
+            String options = "Session options for " + first.label();
+            await(
+                    () -> {
+                        var root = automation.getRootInActiveWindow();
+                        return root != null
+                                && !root.findAccessibilityNodeInfosByText(options).isEmpty();
+                    });
+            assertTrue(
+                    automation
+                            .getRootInActiveWindow()
+                            .findAccessibilityNodeInfosByText(options)
+                            .get(0)
+                            .performAction(
+                                    android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK));
+            screenshot("intruder-session-actions.png");
+            RepeaterUi.click("Duplicate session");
+            await(
+                    () -> {
+                        AtomicBoolean ready = new AtomicBoolean();
+                        scenario.onActivity(
+                                a ->
+                                        ready.set(
+                                                ((android.widget.EditText)
+                                                                a.findViewById(R.id.intruder_raw))
+                                                        .getText()
+                                                        .toString()
+                                                        .contains("/first")));
+                        return ready.get();
+                    });
+            var workspace = session.intruder.workspace(owner).get();
+            assertEquals(3, workspace.tabs().size());
+            assertNotEquals(first.id(), workspace.selected());
+            assertNotEquals(second.id(), workspace.selected());
         }
     }
 

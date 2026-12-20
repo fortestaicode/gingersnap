@@ -5,8 +5,6 @@ import android.view.*;
 import androidx.recyclerview.widget.*;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.radiobutton.MaterialRadioButton;
-import com.google.android.material.textview.MaterialTextView;
 import java.util.*;
 import java.util.function.*;
 
@@ -39,6 +37,7 @@ final class RepeaterSessionsSheet extends BottomSheetDialog {
     RepeaterSessionsSheet(
             Context context,
             Supplier<RepeaterTabs> model,
+            Runnable create,
             Consumer<String> select,
             java.util.function.BiConsumer<String, View> options,
             java.util.function.BiConsumer<String, Integer> move) {
@@ -55,6 +54,7 @@ final class RepeaterSessionsSheet extends BottomSheetDialog {
                         this::dismiss,
                         R.id.repeater_sessions_list);
         panel.setId(R.id.repeater_sessions_sheet);
+        panel.addCreateAction(this, R.id.repeater_tab_new, R.string.repeater_new_tab, create);
         list = panel.list;
         list.setAdapter(rows);
         drag =
@@ -172,11 +172,14 @@ final class RepeaterSessionsSheet extends BottomSheetDialog {
             var row = new OrderedSheetRow(getContext());
             row.more.setContentDescription(getContext().getString(R.string.repeater_tab_options));
             row.more.setTooltipText(row.more.getContentDescription());
-            row.handle.setContentDescription(
-                    getContext().getString(R.string.repeater_reorder_request));
-            row.handle.setTooltipText(row.handle.getContentDescription());
-            row.handle.setId(R.id.repeater_request_drag);
-            return new Holder(row, row.radio, row.title, row.subtitle, row.more, row.handle);
+            var holder = new Holder(row);
+            row.bindDrag(
+                    list,
+                    holder,
+                    drag,
+                    R.id.repeater_request_drag,
+                    R.string.repeater_reorder_request);
+            return holder;
         }
 
         public void onBindViewHolder(Holder holder, int position) {
@@ -200,14 +203,6 @@ final class RepeaterSessionsSheet extends BottomSheetDialog {
                         dismiss();
                     });
             holder.more.setOnClickListener(v -> options.accept(entry.id, holder.more));
-            holder.handle.setOnTouchListener(
-                    (v, event) -> {
-                        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                            list.getParent().requestDisallowInterceptTouchEvent(true);
-                            drag.startDrag(holder);
-                        }
-                        return false;
-                    });
             androidx.core.view.ViewCompat.removeAccessibilityAction(
                     holder.itemView, R.id.repeater_move_before);
             androidx.core.view.ViewCompat.removeAccessibilityAction(
@@ -242,23 +237,11 @@ final class RepeaterSessionsSheet extends BottomSheetDialog {
     }
 
     private static final class Holder extends RecyclerView.ViewHolder {
-        final MaterialRadioButton radio;
-        final MaterialTextView title, subtitle;
-        final MaterialButton more, handle;
+        final MaterialButton more;
 
-        Holder(
-                View row,
-                MaterialRadioButton radio,
-                MaterialTextView title,
-                MaterialTextView subtitle,
-                MaterialButton more,
-                MaterialButton handle) {
+        Holder(OrderedSheetRow row) {
             super(row);
-            this.radio = radio;
-            this.title = title;
-            this.subtitle = subtitle;
-            this.more = more;
-            this.handle = handle;
+            more = row.more;
         }
     }
 }

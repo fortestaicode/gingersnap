@@ -71,6 +71,7 @@ final class IntruderView extends LinearLayout {
     private String importOwner = "", importTab = "";
     private int importPosition = -1;
     private List<IntruderStore.Tab> tabs = List.of();
+    private IntruderSessionsSheet sessions;
     private List<IntruderStore.Run> runs = List.of();
     private IntruderSpec spec;
     private IntruderStore.Run currentRun;
@@ -136,7 +137,8 @@ final class IntruderView extends LinearLayout {
         destination.setId(R.id.intruder_destination);
         contextBar.addView(destination, new LayoutParams(0, dp(48), 1));
         sessionPicker =
-                EditorContextBar.picker(activity, R.id.intruder_session_options, this::sessionMenu);
+                EditorContextBar.picker(
+                        activity, R.id.intruder_session_options, this::showSessions);
         contextBar.addView(sessionPicker, new LayoutParams(-2, dp(48)));
         workspace.addView(contextBar, new LayoutParams(-1, dp(48)));
         runButton =
@@ -506,6 +508,7 @@ final class IntruderView extends LinearLayout {
         if (disposed) return;
         String current = session.projectId();
         if (!owner.equals(current)) {
+            closeSessions();
             persist();
             owner = current;
             tab = "";
@@ -536,6 +539,7 @@ final class IntruderView extends LinearLayout {
     }
 
     private void reloadWorkspace() {
+        closeSessions();
         String project = owner;
         if (project.isEmpty()) return;
         long ticket = ++generation;
@@ -942,22 +946,62 @@ final class IntruderView extends LinearLayout {
                 });
     }
 
-    private void sessionMenu() {
-        var popup = new androidx.appcompat.widget.PopupMenu(activity, sessionPicker);
-        androidx.core.view.MenuCompat.setGroupDividerEnabled(popup.getMenu(), true);
-        for (var entry : tabs) {
-            popup.getMenu()
-                    .add(0, View.generateViewId(), 0, entry.label())
-                    .setCheckable(true)
-                    .setChecked(entry.id().equals(tab))
-                    .setOnMenuItemClickListener(
-                            item -> {
-                                if (!entry.id().equals(tab)) selectSession(entry.id());
-                                return true;
-                            });
-        }
-        addSessionActions(popup.getMenu());
-        popup.show();
+    private void showSessions() {
+        if (sessions != null
+                || disposed
+                || spec == null
+                || session.changingProject
+                || !owner.equals(session.projectId())) return;
+        long activation = session.projectVersion();
+        var sheet =
+                new IntruderSessionsSheet(
+                        activity,
+                        manager,
+                        tabs,
+                        tab,
+                        spec,
+                        this::reorderSessions,
+                        (target, anchor) -> {
+                            var menu = EditorMenu.popup(anchor);
+                            androidx.core.view.MenuCompat.setGroupDividerEnabled(
+                                    menu.getMenu(), true);
+                            addSessionActions(menu.getMenu(), target);
+                            menu.show();
+                        },
+                        selected -> {
+                            if (disposed
+                                    || session.changingProject
+                                    || activation != session.projectVersion()
+                                    || !owner.equals(session.projectId())) return;
+                            if (selected == null) create(IntruderSpec.empty());
+                            else if (!selected.equals(tab)) selectSession(selected);
+                        });
+        sessions = sheet;
+        sheet.setOnDismissListener(
+                d -> {
+                    if (sessions == sheet) sessions = null;
+                });
+        sheet.show();
+    }
+
+    private void reorderSessions(List<IntruderStore.Tab> ordered) {
+        if (sessions == null || !sessions.isShowing() || !available(ordered.get(0))) return;
+        tabs = ordered;
+        String project = owner;
+        manager.reorder(project, ordered)
+                .whenCompleteAsync(
+                        (ignored, error) -> {
+                            if (error != null && !disposed && project.equals(owner)) {
+                                actions.error(IntruderRun.message(error));
+                                reloadWorkspace();
+                            }
+                        },
+                        ui::post);
+    }
+
+    private void closeSessions() {
+        if (sessions != null) sessions.dismiss();
+        sessions = null;
     }
 
     private void addSessionActions(Menu menu) {
@@ -969,91 +1013,158 @@ final class IntruderView extends LinearLayout {
                                 manager.stop(run);
                                 return true;
                             });
-        menu.add(2, View.generateViewId(), 20, "New session")
+        menu.add(2, View.generateViewId(), 20, R.string.intruder_new_session)
                 .setOnMenuItemClickListener(
                         item -> {
                             create(IntruderSpec.empty());
                             return true;
                         });
-        if (spec != null) {
-            menu.add(2, View.generateViewId(), 21, "Duplicate session")
-                    .setOnMenuItemClickListener(
-                            item -> {
+        if (spec != null)
+            tabs.stream()
+                    .filter(t -> t.id().equals(tab))
+                    .findFirst()
+                    .ifPresent(target -> addSessionActions(menu, target));
+    }
+
+    private boolean available(IntruderStore.Tab target) {
+        return !disposed
+                && !session.changingProject
+                && owner.equals(session.projectId())
+                && target.project().equals(owner)
+                && tabs.contains(target);
+    }
+
+    private void addSessionActions(Menu menu, IntruderStore.Tab target) {
+        menu.add(2, View.generateViewId(), 21, "Duplicate session")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            if (!available(target)) return true;
+                            closeSessions();
+                            if (target.id().equals(tab)) {
                                 persist();
-                                create(spec);
-                                return true;
-                            });
-            menu.add(2, View.generateViewId(), 22, "Rename session")
-                    .setOnMenuItemClickListener(
-                            item -> {
-                                var current =
-                                        tabs.stream()
-                                                .filter(t -> t.id().equals(tab))
-                                                .findFirst()
-                                                .orElseThrow();
-                                TextInputLayout box =
-                                        new TextInputLayout(
-                                                activity,
-                                                null,
-                                                com.google.android.material.R.attr
-                                                        .textInputOutlinedStyle);
-                                box.setHint("Session name");
-                                TextInputEditText name = new TextInputEditText(box.getContext());
-                                name.setSingleLine(true);
-                                name.setText(current.label());
-                                name.selectAll();
-                                box.addView(name);
-                                LinearLayout content = column(20);
-                                content.addView(box);
-                                var dialog =
-                                        new MaterialAlertDialogBuilder(activity)
-                                                .setTitle("Rename session")
-                                                .setView(content)
-                                                .setNegativeButton(R.string.ui_cancel, null)
-                                                .setPositiveButton(
-                                                        "Save",
-                                                        (d, w) ->
-                                                                result(
-                                                                        manager.rename(
-                                                                                owner,
-                                                                                tab,
-                                                                                name.getText()
-                                                                                        .toString()),
-                                                                        ignored ->
-                                                                                reloadWorkspace()))
-                                                .create();
-                                InputDialogs.show(dialog, name);
-                                return true;
-                            });
-            menu.add(3, View.generateViewId(), 30, "Delete session")
-                    .setOnMenuItemClickListener(
-                            item -> {
-                                String project = owner, id = tab;
-                                new MaterialAlertDialogBuilder(activity)
-                                        .setTitle("Delete session?")
-                                        .setMessage(
-                                                "Delete its configuration and Intruder runs? Requests already captured in History are kept.")
-                                        .setNegativeButton(R.string.ui_cancel, null)
-                                        .setPositiveButton(
-                                                "Delete",
-                                                (d, w) -> {
-                                                    ui.removeCallbacks(saveTask);
-                                                    result(
-                                                            manager.delete(project, id),
-                                                            ignored -> {
-                                                                if (project.equals(owner)
-                                                                        && id.equals(tab)) {
-                                                                    spec = null;
-                                                                    tab = "";
-                                                                    run = "";
-                                                                    reloadWorkspace();
-                                                                }
-                                                            });
-                                                })
-                                        .show();
-                                return true;
-                            });
-        }
+                                if (spec != null) create(spec);
+                            } else {
+                                long ticket = generation;
+                                result(
+                                        manager.draft(owner, target.id()),
+                                        draft -> {
+                                            if (ticket == generation && available(target))
+                                                create(draft);
+                                        });
+                            }
+                            return true;
+                        });
+        menu.add(2, View.generateViewId(), 22, "Rename session")
+                .setOnMenuItemClickListener(
+                        item -> {
+                            if (available(target)) renameSession(target);
+                            return true;
+                        });
+        int index = tabs.indexOf(target);
+        if (index < 0) return;
+        deleteAction(menu, 30, "Delete session", target, List.of(target));
+        deleteAction(menu, 31, "Delete sessions above", target, tabs.subList(0, index));
+        deleteAction(
+                menu, 32, "Delete sessions below", target, tabs.subList(index + 1, tabs.size()));
+        deleteAction(
+                menu,
+                33,
+                "Delete other sessions",
+                target,
+                tabs.stream().filter(t -> !t.equals(target)).toList());
+    }
+
+    private void deleteAction(
+            Menu menu,
+            int order,
+            String label,
+            IntruderStore.Tab target,
+            List<IntruderStore.Tab> affected) {
+        var snapshot = tabs;
+        menu.add(3, View.generateViewId(), order, label)
+                .setEnabled(!affected.isEmpty())
+                .setOnMenuItemClickListener(
+                        item -> {
+                            if (tabs == snapshot && available(target))
+                                deleteSessions(target, affected);
+                            return true;
+                        });
+    }
+
+    private void renameSession(IntruderStore.Tab target) {
+        TextInputLayout box =
+                new TextInputLayout(
+                        activity, null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        box.setHint("Session name");
+        TextInputEditText name = new TextInputEditText(box.getContext());
+        name.setSingleLine(true);
+        name.setText(target.label());
+        name.selectAll();
+        box.addView(name);
+        LinearLayout content = column(20);
+        content.addView(box);
+        var dialog =
+                new MaterialAlertDialogBuilder(activity)
+                        .setTitle("Rename session")
+                        .setView(content)
+                        .setNegativeButton(R.string.ui_cancel, null)
+                        .setPositiveButton(
+                                "Save",
+                                (d, w) -> {
+                                    if (!available(target)) return;
+                                    result(
+                                            manager.rename(
+                                                    owner, target.id(), name.getText().toString()),
+                                            ignored -> {
+                                                if (target.project().equals(owner))
+                                                    reloadWorkspace();
+                                            });
+                                })
+                        .create();
+        InputDialogs.show(dialog, name);
+    }
+
+    private void deleteSessions(IntruderStore.Tab target, List<IntruderStore.Tab> affected) {
+        var snapshot = tabs;
+        Set<String> ids = new HashSet<>();
+        for (var entry : affected) ids.add(entry.id());
+        String title =
+                affected.size() == 1
+                        ? "Delete session “" + affected.get(0).label() + "”?"
+                        : "Delete " + affected.size() + " sessions?";
+        String message =
+                affected.size() == 1
+                        ? "Delete its configuration and Intruder runs?"
+                        : "Their configurations and runs will be deleted. Session “"
+                                + target.label()
+                                + "” will be kept.";
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(title)
+                .setMessage(message + " Requests already captured in History are kept.")
+                .setNegativeButton(R.string.ui_cancel, null)
+                .setPositiveButton(
+                        "Delete",
+                        (d, w) -> {
+                            if (tabs != snapshot || !available(target)) return;
+                            closeSessions();
+                            if (ids.contains(tab)) persist();
+                            String fallback =
+                                    ids.contains(tab) && !ids.contains(target.id())
+                                            ? target.id()
+                                            : null;
+                            result(
+                                    manager.delete(owner, ids, fallback),
+                                    ignored -> {
+                                        if (!target.project().equals(owner)) return;
+                                        if (ids.contains(tab)) {
+                                            spec = null;
+                                            tab = "";
+                                            run = "";
+                                        }
+                                        reloadWorkspace();
+                                    });
+                        })
+                .show();
     }
 
     private void run() {
@@ -1302,6 +1413,7 @@ final class IntruderView extends LinearLayout {
     }
 
     void dispose() {
+        closeSessions();
         requestFind.dispose();
         persist();
         disposed = true;

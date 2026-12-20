@@ -1,6 +1,8 @@
 package io.frankheat.gingersnap;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.view.MenuItem;
 import android.widget.*;
 import androidx.recyclerview.widget.*;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -33,18 +35,29 @@ final class OrderedSheetPanel extends LinearLayout {
         addView(list, new LayoutParams(-1, 0, 1));
     }
 
+    void addCreateAction(BottomSheetDialog dialog, int id, int label, Runnable create) {
+        toolbar.getMenu()
+                .add(0, id, 0, label)
+                .setIcon(R.drawable.ic_add)
+                .setIconTintList(
+                        ColorStateList.valueOf(
+                                MaterialColors.getColor(
+                                        this, com.google.android.material.R.attr.colorOnSurface)))
+                .setOnMenuItemClickListener(
+                        item -> {
+                            if (dialog.isShowing()) {
+                                dialog.dismiss();
+                                create.run();
+                            }
+                            return true;
+                        })
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+    }
+
     void install(BottomSheetDialog dialog) {
-        install(dialog, maxHeight());
-    }
-
-    private int maxHeight() {
-        return (int) (getResources().getDisplayMetrics().heightPixels * .70);
-    }
-
-    void install(BottomSheetDialog dialog, int height) {
         dialog.setContentView(this);
+        int height = (int) (getResources().getDisplayMetrics().heightPixels * .70);
         setLayoutParams(new FrameLayout.LayoutParams(-1, height));
-        if (height == LayoutParams.WRAP_CONTENT) dialog.getBehavior().setMaxHeight(maxHeight());
         dialog.getBehavior().setSkipCollapsed(true);
     }
 

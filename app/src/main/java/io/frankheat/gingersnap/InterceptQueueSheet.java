@@ -29,7 +29,7 @@ final class InterceptQueueSheet extends BottomSheetDialog {
                         this::dismiss,
                         R.id.intercept_queue_list);
         panel.list.setAdapter(rows);
-        panel.install(this, ViewGroup.LayoutParams.WRAP_CONTENT);
+        panel.install(this);
     }
 
     void render(List<Pending> pending, String selected) {

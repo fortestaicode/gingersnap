@@ -97,6 +97,10 @@
     <item name="history_sort_fields" type="id"/>
     <item name="intruder_screen" type="id"/>
     <item name="intruder_create" type="id"/>
+    <item name="intruder_sessions_list" type="id"/>
+    <item name="intruder_drag" type="id"/>
+    <item name="intruder_move_up" type="id"/>
+    <item name="intruder_move_down" type="id"/>
     <item name="intruder_session_options" type="id"/>
     <item name="intruder_run" type="id"/>
     <item name="intruder_stop" type="id"/>

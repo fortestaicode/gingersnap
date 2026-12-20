@@ -67,6 +67,43 @@ public class StorageReliabilityTest {
     }
 
     @Test
+    public void sessionOrderSurvivesUpgradeAndBulkDeletionIsAtomic() throws Exception {
+        var spec = IntruderSpec.from(capture((byte) 1).request());
+        var original = new IntruderStore(history);
+        var a = original.create("default", spec);
+        var b = original.create("default", spec);
+        var c = original.create("default", spec);
+        var db = history.getWritableDatabase();
+        db.execSQL(
+                "CREATE TABLE old_tabs AS SELECT id, project_id, number, name FROM intruder_tabs");
+        db.execSQL("DROP TABLE intruder_tabs");
+        db.execSQL("ALTER TABLE old_tabs RENAME TO intruder_tabs");
+        db.setVersion(18);
+        history.close();
+        history = new HistoryStore(context, database);
+        var store = new IntruderStore(history);
+        assertEquals(List.of(a, b, c), store.workspace("default").tabs());
+        store.reorder("default", List.of(c, a, b));
+        assertEquals(c.id(), store.workspace("default").selected());
+        var d = store.create("default", spec);
+        assertEquals(List.of(c, a, b, d), store.workspace("default").tabs());
+        var other = store.create(history.createProject("Other").id(), spec);
+        assertThrows(
+                IOException.class,
+                () ->
+                        store.deleteTabs(
+                                "default",
+                                new LinkedHashSet<>(List.of(c.id(), other.id())),
+                                a.id()));
+        assertEquals(List.of(c, a, b, d), store.workspace("default").tabs());
+        assertEquals(spec.template(), store.draft("default", c.id()).template());
+        assertEquals(List.of(other), store.workspace(other.project()).tabs());
+        store.deleteTabs("default", Set.of(c.id(), d.id()), b.id());
+        assertEquals(
+                new IntruderStore.Workspace(List.of(a, b), b.id()), store.workspace("default"));
+    }
+
+    @Test
     public void historyUpdatesCannotDeleteBodiesRetainedByIntruder() throws Exception {
         var original = capture((byte) 4);
         var run = retain(original);
