@@ -251,6 +251,7 @@ final class MatchReplaceEditor {
                                         .show();
                         });
         add.setIconResource(R.drawable.ic_add);
+        add.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
         add.setTag("mr_add");
         footer.addView(add);
         error = text("", 14);
@@ -314,10 +315,15 @@ final class MatchReplaceEditor {
         group.setSingleSelection(single);
         group.setSelectionRequired(single);
         for (String value : values) {
-            var chip = new Chip(context);
+            var chip =
+                    new Chip(
+                            new androidx.appcompat.view.ContextThemeWrapper(
+                                    context, R.style.ThemeOverlay_Gingersnap_FilterChip));
             chip.setText(Character.toUpperCase(value.charAt(0)) + value.substring(1));
             chip.setTag(value);
             chip.setCheckable(true);
+            chip.setEnsureMinTouchTargetSize(true);
+            chip.setCheckedIconVisible(true);
             chip.setChecked(selected.contains(value));
             group.addView(chip);
         }
