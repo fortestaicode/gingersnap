@@ -263,6 +263,7 @@ final class IntruderDialogs {
                 initial.kind().ordinal(),
                 index -> {
                     kind[0] = Kind.values()[index];
+                    form.error.setVisibility(View.GONE);
                     visibility.run();
                 });
         var list = form.field("One payload per line", initial.text(), 6);
@@ -304,8 +305,8 @@ final class IntruderDialogs {
                                 start.getText().toString(),
                                 end.getText().toString(),
                                 step.getText().toString(),
-                                integer(digits),
-                                number(count),
+                                kind[0] == Kind.NUMBERS ? integer(digits) : initial.digits(),
+                                kind[0] == Kind.NULL ? number(count) : initial.count(),
                                 List.copyOf(steps));
         MaterialButton load =
                 button(

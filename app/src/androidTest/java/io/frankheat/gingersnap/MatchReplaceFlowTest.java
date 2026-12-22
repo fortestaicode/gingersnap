@@ -76,6 +76,26 @@ public class MatchReplaceFlowTest {
     }
 
     @Test
+    public void bodyRuleIgnoresHiddenHeaderName() throws Exception {
+        session.saveMatchReplace(session.projectId(), List.of()).get();
+        scenario = ActivityScenario.launch(MainActivity.class);
+        open();
+        scenario.onActivity(
+                a -> {
+                    window("mr_add").findViewWithTag("mr_add").performClick();
+                    View form = window("mr_save_rule");
+                    ((EditText) form.findViewWithTag("mr_Header name (optional)"))
+                            .setText("invalid header");
+                    form.findViewWithTag("body").performClick();
+                    form.findViewWithTag("mr_save_rule").performClick();
+                });
+        await(() -> session.matchReplace().rules.size() == 1);
+        Rule rule = session.matchReplace().rules.get(0);
+        assertEquals(Location.BODY, rule.location());
+        assertEquals("", rule.headerName());
+    }
+
+    @Test
     public void actualRuleEditorSurvivesRotationAndSavesImmediately() throws Exception {
         session.saveMatchReplace(session.projectId(), List.of()).get();
         scenario = ActivityScenario.launch(MainActivity.class);
@@ -88,6 +108,7 @@ public class MatchReplaceFlowTest {
                     ((EditText) form.findViewWithTag("mr_Name")).setText("Remove app header");
                     ((EditText) form.findViewWithTag("mr_Header name (optional)"))
                             .setText("X-Requested-With");
+                    ((EditText) form.findViewWithTag("mr_Replacement")).setText("two\nlines");
                     ((View) form.findViewWithTag("remove header")).performClick();
                 });
         scenario.recreate();

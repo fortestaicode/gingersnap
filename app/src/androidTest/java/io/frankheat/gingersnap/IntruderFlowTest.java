@@ -648,6 +648,12 @@ public class IntruderFlowTest {
         return null;
     }
 
+    private void choosePayload(android.widget.AutoCompleteTextView type, Kind kind) {
+        int index = kind.ordinal();
+        type.setText(type.getAdapter().getItem(index).toString(), false);
+        type.getOnItemClickListener().onItemClick(null, null, index, index);
+    }
+
     private void screenshot(String name) throws Exception {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         Thread.sleep(700);
@@ -809,6 +815,17 @@ public class IntruderFlowTest {
                                                                 != null)
                                         .findFirst()
                                         .orElseThrow();
+                        var type = (android.widget.AutoCompleteTextView) text(root, "Simple list");
+                        choosePayload(type, Kind.NUMBERS);
+                        ((android.widget.EditText)
+                                        root.findViewWithTag("Minimum digits (zero padded)"))
+                                .setText("");
+                        text(root, "Save").performClick();
+                        assertTrue(text(root, "Enter a whole number").isShown());
+                        choosePayload(type, Kind.NULL);
+                        ((android.widget.EditText) root.findViewWithTag("Number of requests"))
+                                .setText("");
+                        choosePayload(type, Kind.LIST);
                         ((android.widget.EditText) root.findViewWithTag("One payload per line"))
                                 .setText("first\nsecond\nthird");
                         text(root, "Save").performClick();

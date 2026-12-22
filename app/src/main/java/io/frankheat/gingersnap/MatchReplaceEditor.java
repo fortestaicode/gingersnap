@@ -425,8 +425,8 @@ final class MatchReplaceEditor {
                         14));
         operation.setOnCheckedStateChangeListener((g, ids) -> visibility());
         location.setOnCheckedStateChangeListener((g, ids) -> visibility());
-        visibility();
         error = text("", 14);
+        visibility();
         error.setTextColor(color(androidx.appcompat.R.attr.colorError));
         body.addView(error);
         var save =
@@ -453,19 +453,26 @@ final class MatchReplaceEditor {
         test.setTag("mr_test");
     }
 
+    private TextInputLayout box(TextInputEditText input) {
+        return (TextInputLayout) input.getParent().getParent();
+    }
+
+    private String activeText(TextInputEditText input) {
+        return box(input).getVisibility() == View.VISIBLE ? input.getText().toString() : "";
+    }
+
     private void visibility() {
+        error.setText("");
         boolean replace = selected(operation).equals("replace"),
                 conditional = selected(operation).equals("remove header if value");
         if (!replace) select(location, Set.of("headers"));
         ((View) location.getParent()).setVisibility(replace ? View.VISIBLE : View.GONE);
         boolean headers = !selected(location).equals("body");
-        ((TextInputLayout) header.getParent().getParent())
-                .setHint(replace ? "Header name (optional)" : "Header name");
+        box(header).setHint(replace ? "Header name (optional)" : "Header name");
         ((View) field.getParent()).setVisibility(replace && headers ? View.VISIBLE : View.GONE);
-        ((View) header.getParent().getParent()).setVisibility(headers ? View.VISIBLE : View.GONE);
-        ((View) match.getParent().getParent())
-                .setVisibility(replace || conditional ? View.VISIBLE : View.GONE);
-        ((View) replacement.getParent().getParent())
+        box(header).setVisibility(headers ? View.VISIBLE : View.GONE);
+        box(match).setVisibility(replace || conditional ? View.VISIBLE : View.GONE);
+        box(replacement)
                 .setVisibility(
                         !selected(operation).startsWith("remove header")
                                 ? View.VISIBLE
@@ -486,9 +493,9 @@ final class MatchReplaceEditor {
                 choice(MatchReplace.Location.class, location),
                 choice(MatchReplace.Field.class, field),
                 choice(MatchReplace.Operation.class, operation),
-                header.getText().toString(),
-                match.getText().toString(),
-                replacement.getText().toString(),
+                activeText(header),
+                activeText(match),
+                activeText(replacement),
                 sensitive.isChecked(),
                 scoped.isChecked(),
                 highlight.isChecked());
